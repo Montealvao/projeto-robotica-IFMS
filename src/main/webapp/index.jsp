@@ -6,8 +6,6 @@
 
 <t:layout titulo="index">
 
-	<jsp:include page="/WEB-INF/includes/header.jsp" />
-
 	<header class="hero circuit-bg">
 		<div class="container">
 			<div class="row align-items-center">
@@ -459,9 +457,5 @@
 			</div>
 		</div>
 	</section>
-
-
-
-	<jsp:include page="/WEB-INF/includes/footer.jsp" />
 
 </t:layout>

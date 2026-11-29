@@ -3,10 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 
-<t:layout titulo="index">
-
-    <jsp:include page="/WEB-INF/includes/header.jsp" />
- 
+<t:layout titulo="index"> 
  
  <header class="page-head circuit-bg">
     <div class="container">
@@ -68,6 +65,4 @@
     </div>
   </section>
   
-      <jsp:include page="/WEB-INF/includes/footer.jsp" />
-
 </t:layout>
