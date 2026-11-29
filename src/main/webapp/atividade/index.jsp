@@ -13,7 +13,6 @@
 	href="${pageContext.request.contextPath}/resources/bootstrap-5.1.3-dist/css/bootstrap.min.css">
 </head>
 <body>
-	<jsp:include page="/WEB-INF/includes/nav.jsp" />
 
 	<div class="container mt-4">
 		<h2 class="mb-3">

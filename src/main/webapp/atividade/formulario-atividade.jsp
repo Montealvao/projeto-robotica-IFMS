@@ -6,8 +6,6 @@
 
 <t:layout titulo="pagina-estudantes">
 
-	<jsp:include page="/WEB-INF/includes/header.jsp" />
-
 	<header class="page-head circuit-bg">
     <div class="container">
         <nav aria-label="breadcrumb">
@@ -126,7 +124,5 @@
         </div>
     </div>
 </section>
-
-	<jsp:include page="/WEB-INF/includes/footer.jsp" />
 
 </t:layout>

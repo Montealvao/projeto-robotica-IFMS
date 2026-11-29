@@ -7,8 +7,6 @@
 
 <t:layout titulo="index">
 
-	<jsp:include page="/WEB-INF/includes/header.jsp" />
-
 	<header class="page-head circuit-bg">
     <div class="container">
         <nav aria-label="breadcrumb">
@@ -175,7 +173,5 @@
         </nav>
     </div>
 </section>
-
-	<jsp:include page="/WEB-INF/includes/footer.jsp" />
 
 </t:layout>

@@ -103,6 +103,4 @@
     </div>
 </section>
   
-  <jsp:include page="/WEB-INF/includes/footer.jsp" />
-
 </t:layout>

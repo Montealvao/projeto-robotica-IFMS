@@ -6,32 +6,18 @@
 
 <t:layout titulo="pagina-estudantes">
 
-	<jsp:include page="/WEB-INF/includes/header.jsp" />
+	<t:header secaoKey="estudante.label.gerenciar"
+		paiKey="estudante.breadcrumb.gerenciar"
+		paiUrl="/estudante?acao=admin-estudante"
+		atualKey="estudante.breadcrumb.novo">
+		<h1>
+			<fmt:message key="estudante.titulo.novo" />
+		</h1>
+		<p>
+			<fmt:message key="estudante.descricao.novo" />
+		</p>
+	</t:header>
 
-	<header class="page-head circuit-bg">
-		<div class="container">
-			<nav aria-label="breadcrumb">
-				<ol class="breadcrumb">
-					<li class="breadcrumb-item"><a
-						href="${pageContext.request.contextPath}/"><fmt:message
-								key="estudante.breadcrumb.inicio" /></a></li>
-					<li class="breadcrumb-item"><a
-						href="${pageContext.request.contextPath}/estudante?acao=admin-estudante"><fmt:message
-								key="estudante.breadcrumb.gerenciar" /></a></li>
-					<li class="breadcrumb-item active" aria-current="page"><fmt:message
-							key="estudante.breadcrumb.novo" /></li>
-				</ol>
-			</nav>
-			<span class="sec-label"><fmt:message
-					key="estudante.label.gerenciar" /></span>
-			<h1>
-				<fmt:message key="estudante.titulo.novo" />
-			</h1>
-			<p>
-				<fmt:message key="estudante.descricao.novo" />
-			</p>
-		</div>
-	</header>
 
 	<section class="block">
 		<div class="container">
@@ -54,7 +40,8 @@
 						<form method="post"
 							action="${pageContext.request.contextPath}/estudante?acao=salvar"
 							enctype="multipart/form-data">
-							<input type="hidden" id="id-estudante" name="id" value="${estudante.id }">
+							<input type="hidden" id="id-estudante" name="id"
+								value="${estudante.id }">
 
 							<div class="mb-3">
 								<label for="nome" class="form-label"><fmt:message
@@ -91,7 +78,8 @@
 									</div>
 
 									<div class="flex-grow-1" style="min-width: 14rem;">
-										<input type="file" class="form-control" id="foto" name="foto" accept="image/*">
+										<input type="file" class="form-control" id="foto" name="foto"
+											accept="image/*">
 										<div class="form-text">
 											<fmt:message key="estudante.help.foto" />
 										</div>
@@ -100,15 +88,10 @@
 								</div>
 							</div>
 
-							<div class="d-flex gap-2">
-								<button type="submit" class="btn btn-neon px-4">
-									<i class="fa-solid fa-floppy-disk me-2"></i>
-									<fmt:message key="estudante.botao.salvar" />
-								</button>
-								<a class="btn btn-ghost px-4"
-									href="${pageContext.request.contextPath}/estudante?acao=admin-estudante"><fmt:message
-										key="estudante.botao.cancelar" /></a>
-							</div>
+							<t:botoes urlCancelar="/estudante?acao=admin-estudante"
+								salvarKey="estudante.botao.salvar"
+								cancelarKey="estudante.botao.cancelar" />
+
 						</form>
 
 					</div>
@@ -122,7 +105,5 @@
 			</div>
 		</div>
 	</section>
-
-	<jsp:include page="/WEB-INF/includes/footer.jsp" />
 
 </t:layout>
