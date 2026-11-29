@@ -1,20 +1,14 @@
   <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags/" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
-
 <t:layout titulo="index">
-
-    <jsp:include page="/WEB-INF/includes/header.jsp" />
  
- <header class="page-head circuit-bg">
-    <div class="container">
-      <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#">Início</a></li><li class="breadcrumb-item"><a href="#">Estudantes</a></li><li class="breadcrumb-item active" aria-current="page">Nome do estudante</li></ol></nav>
-      <span class="sec-label">// Perfil</span>
-      <h1>Nome do estudante</h1>
-      <p>Perfil e participações do estudante nas atividades do laboratório.</p>
-    </div>
-  </header>
+<t:header secaoKey="estudante.perfil.secao"
+          paiKey="nav.estudantes"
+          paiUrl="/estudante/index"
+          tituloTexto="${estudante.nome}"
+          subtituloKey="estudante.perfil.subtitulo" />
 
   <section class="block">
     <div class="container">
@@ -47,6 +41,4 @@
     </div>
   </section>
   
-  <jsp:include page="/WEB-INF/includes/footer.jsp" />
-
 </t:layout>

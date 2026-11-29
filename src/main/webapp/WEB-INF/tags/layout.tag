@@ -1,6 +1,10 @@
 <%@ tag description="Template Geral da Aplicação" pageEncoding="UTF-8" %>
 <%@ attribute name="titulo" required="true" type="java.lang.String" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
+<%@ attribute name="semMenu" required="false" type="java.lang.Boolean"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+
+
 
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -15,8 +19,16 @@
 </head>
 <body>
         
-	<jsp:doBody/> 
-        
+    <c:if test="${not semMenu}">
+        <jsp:include page="/WEB-INF/includes/nav-bar.jsp" />
+    </c:if>
+
+    <jsp:doBody />
+
+    <c:if test="${not semMenu}">
+        <jsp:include page="/WEB-INF/includes/footer.jsp" />
+    </c:if>
+    
     <script src="${pageContext.request.contextPath}/resources/bootstrap-5.1.3-dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

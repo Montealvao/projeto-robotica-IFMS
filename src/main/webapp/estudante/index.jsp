@@ -6,8 +6,6 @@
 
 <t:layout titulo="pagina-estudantes">
 
-	<jsp:include page="/WEB-INF/includes/header.jsp" />
-
 	<div class="container mt-4">
 		<h2 class="mb-3">Pagina dos estudantes</h2>
 	</div>
@@ -111,7 +109,5 @@
 
 		</div>
 	</section>
-
-	<jsp:include page="/WEB-INF/includes/footer.jsp" />
 
 </t:layout>
