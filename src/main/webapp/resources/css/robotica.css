@@ -344,9 +344,36 @@
     .dropdown-item:active,
     .dropdown-item.active { background: var(--neon-dim); color: var(--neon); }
 
-    /* Botão "Escolher arquivo": no hover o Bootstrap clareava o fundo e o texto sumia */
     .form-control[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { background: var(--neon-dim); color: var(--neon); }
 
-    /* Anel de foco azul padrão -> neon */
     .btn:focus, .btn-close:focus, .form-check-input:focus { box-shadow: 0 0 0 .2rem var(--neon-dim); }
     .form-check-input:focus { border-color: var(--neon); }
+
+.avatar { flex-shrink: 0; }  
+
+.empty-state .pixel-icon {
+  display: block;
+  width: 72px;
+  height: auto;
+  margin: 0 auto 1rem;
+  color: var(--neon);
+  opacity: .85;
+  filter: drop-shadow(0 0 6px rgba(25, 230, 180, .45));
+}
+
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tcard,
+.achievement,
+.page-head,
+.meta-list li span {
+  overflow-wrap: anywhere;
+  word-break: break-word;     /* reforço para navegadores mais antigos */
+}
+.table-tech .col-main { overflow-wrap: anywhere; }
+.tcard.d-flex > div:not(.avatar) { min-width: 0; }   /* deixa a coluna do texto encolher dentro do flex */

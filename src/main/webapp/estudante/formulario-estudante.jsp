@@ -18,31 +18,10 @@
 		</p>
 	</t:header>
 
-
 	<section class="block">
 		<div class="container">
 
-			<t:header secaoKey="coordenador.label.gerenciar"
-				paiKey="coordenador.breadcrumb.gerenciar" paiUrl="/admin"
-				atualKey="coordenador.novo.titulo">
-				<h1>
-					<fmt:message key="coordenador.novo.titulo" />
-				</h1>
-				<p>
-					<fmt:message key="coordenador.novo.subtitulo" />
-				</p>
-			</t:header>
-
-			<section class="block">
-				<div class="container">
-
-					<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
-
-					<div class="row g-4">
-						<%-- form-panel e side-note --%>
-					</div>
-				</div>
-			</section>
+			<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
 
 			<div class="row g-4">
 				<div class="col-lg-8">
