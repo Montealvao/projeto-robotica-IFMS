@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
-<%@ taglib prefix="t" tagdir="/WEB-INF/tags"%>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags/"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 
@@ -18,21 +18,10 @@
 		</p>
 	</t:header>
 
-
 	<section class="block">
 		<div class="container">
 
-			<c:if test="${not empty mensagem}">
-				<div class="alert alert-success alert-dismissible fade show"
-					role="alert">
-					<i class="fa-solid fa-circle-check me-2"></i>
-					<c:out value="${mensagem}" />
-
-					<button type="button" class="btn-close" data-bs-dismiss="alert"
-						aria-label="<fmt:message key='estudante.botao.fechar' />"></button>
-				</div>
-				<c:remove var="mensagem" scope="session" />
-			</c:if>
+			<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
 
 			<div class="row g-4">
 				<div class="col-lg-8">
