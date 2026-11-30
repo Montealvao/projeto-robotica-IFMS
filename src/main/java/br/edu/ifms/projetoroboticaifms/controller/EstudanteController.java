@@ -74,6 +74,9 @@ public class EstudanteController extends HttpServlet {
         case "editar":
           editarEstudante(request, response);
           break;
+        case "detalhar":
+        	detalharEstudante(request, response);
+        	break;
       }
     } catch (Exception ex) {
       throw new ServletException(ex);
@@ -211,6 +214,17 @@ public class EstudanteController extends HttpServlet {
     dispatcher.forward(request, response);
   }
   
+  private void detalharEstudante(HttpServletRequest request, HttpServletResponse response)
+	      throws SQLException, ServletException, IOException {
+	    long id = Long.parseLong(request.getParameter("id"));
+	    
+	    Estudante estudante = estudanteDAO.buscarEstudantePorId(id);
+	    request.setAttribute("estudante", estudante);
+	    RequestDispatcher dispatcher =
+	        request.getRequestDispatcher("/estudante/estudante-detalhe.jsp");
+	    dispatcher.forward(request, response);
+	  }
+  
   private void carregarPaginaEstudantes(HttpServletRequest request, String acaoAtual, int itensPorPagina)
 	      throws SQLException {
 	    int paginaAtual = 1;
@@ -255,7 +269,7 @@ public class EstudanteController extends HttpServlet {
 	    StringBuilder urlPaginacao = new StringBuilder("/estudante?acao=").append(acaoAtual);
 	    if (busca != null && !busca.isEmpty()) {
 	      urlPaginacao.append("&busca=")
-	      //não quebra em caso de acentuação 
+	      //não quebra em caso de acentuação ou caracteres especiais.
 	          .append(java.net.URLEncoder.encode(busca, java.nio.charset.StandardCharsets.UTF_8));
 	    }
 	    if (periodoId != null && periodoId > 0) {

@@ -62,7 +62,7 @@
 										<span class="badge badge-type px-2 py-1">3 <fmt:message
 												key="label.atividades.min" /></span>
 									</div>
-									<a href="#" class="small d-inline-block mt-2"><fmt:message
+									<a href="${pageContext.request.contextPath}/estudante?acao=detalhar&id=${estudante.id}" class="small d-inline-block mt-2"><fmt:message
 											key="btn.ver.perfil" /></a>
 								</div>
 							</div>
