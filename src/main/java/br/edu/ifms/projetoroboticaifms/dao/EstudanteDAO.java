@@ -67,34 +67,124 @@ public class EstudanteDAO {
       desconectar();
     }
   }
+  
+  public int contarTotal(String busca, Long periodoId) throws SQLException {
+	    int totalEstudantes = 0;
+	    List<Object> parametros = new ArrayList<>();
 
-  public List<Estudante> listarTodosEstudantes() throws SQLException {
-    List<Estudante> listaEstudantes = new ArrayList<Estudante>();
+	    StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM estudante e WHERE 1=1");
 
-    String sql = "SELECT * FROM estudante";
+	    if (busca != null && !busca.isBlank()) {
+	        sql.append(" AND e.nome ILIKE ?");
+	        parametros.add("%" + busca.trim() + "%");
+	    }
 
-    conectar();
+	    if (periodoId != null && periodoId > 0) {
+	        sql.append(" AND EXISTS (")
+	           .append("SELECT 1 FROM participacao p ")
+	           .append("INNER JOIN atividade_periodo ap ON ap.atividade_id = p.atividade_id ")
+	           .append("WHERE p.estudante_id = e.id AND ap.periodo_id = ?")
+	           .append(")");
+	        parametros.add(periodoId);
+	    }
 
-    Statement statement = connection.createStatement();
-    ResultSet resultSet = statement.executeQuery(sql);
+	    conectar();
 
-    while (resultSet.next()) {
-      Estudante estudante = new Estudante();
-      estudante.setId(resultSet.getLong("id"));
-      estudante.setNome(resultSet.getString("nome"));
-      estudante.setMinibio(resultSet.getString("minibio"));
-      estudante.setFoto(resultSet.getString("foto"));
+	    try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+	        for (int i = 0; i < parametros.size(); i++) {
+	            statement.setObject(i + 1, parametros.get(i));
+	        }
 
-      listaEstudantes.add(estudante);
-    }
+	        try (ResultSet resultSet = statement.executeQuery()) {
+	            if (resultSet.next()) {
+	                totalEstudantes = resultSet.getInt(1);
+	            }
+	        }
+	    } finally {
+	        desconectar();
+	    }
 
-    resultSet.close();
-    statement.close();
+	    return totalEstudantes;
+	}
 
-    desconectar();
+	public List<Estudante> filtrarPaginado(String busca, Long periodoId, int limite, int offset)
+	        throws SQLException {
+	    List<Estudante> estudantes = new ArrayList<>();
+	    List<Object> parametros = new ArrayList<>();
 
-    return listaEstudantes;
-  }
+	    StringBuilder sql = new StringBuilder(
+	        "SELECT e.id, e.nome, e.minibio, e.foto FROM estudante e WHERE 1=1");
+
+	    if (busca != null && !busca.isBlank()) {
+	        sql.append(" AND e.nome ILIKE ?");
+	        parametros.add("%" + busca.trim() + "%");
+	    }
+
+	    if (periodoId != null && periodoId > 0) {
+	        sql.append(" AND EXISTS (")
+	           .append("SELECT 1 FROM participacao p ")
+	           .append("INNER JOIN atividade_periodo ap ON ap.atividade_id = p.atividade_id ")
+	           .append("WHERE p.estudante_id = e.id AND ap.periodo_id = ?")
+	           .append(")");
+	        parametros.add(periodoId);
+	    }
+
+	    sql.append(" ORDER BY e.nome ASC, e.id ASC LIMIT ? OFFSET ?");
+	    parametros.add(limite);
+	    parametros.add(offset);
+
+	    conectar();
+
+	    try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+	        for (int i = 0; i < parametros.size(); i++) {
+	            statement.setObject(i + 1, parametros.get(i));
+	        }
+
+	        try (ResultSet resultSet = statement.executeQuery()) {
+	            while (resultSet.next()) {
+	                Estudante estudante = new Estudante();
+	                estudante.setId(resultSet.getLong("id"));
+	                estudante.setNome(resultSet.getString("nome"));
+	                estudante.setMinibio(resultSet.getString("minibio"));
+	                estudante.setFoto(resultSet.getString("foto"));
+
+	                estudantes.add(estudante);
+	            }
+	        }
+	    } finally {
+	        desconectar();
+	    }
+
+	    return estudantes;
+	}
+  
+  public List<Estudante> listarTodosEstudantes(int limite, int offset) throws SQLException {
+	    List<Estudante> estudantes = new ArrayList<>();
+	    String sql = "SELECT id, nome, minibio, foto FROM estudante ORDER BY nome ASC, id ASC LIMIT ? OFFSET ?";
+
+	    conectar();
+
+	    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+	        statement.setInt(1, limite);
+	        statement.setInt(2, offset);
+
+	        try (ResultSet resultSet = statement.executeQuery()) {
+	            while (resultSet.next()) {
+	                Estudante estudante = new Estudante();
+	                estudante.setId(resultSet.getLong("id"));
+	                estudante.setNome(resultSet.getString("nome"));
+	                estudante.setMinibio(resultSet.getString("minibio"));
+	                estudante.setFoto(resultSet.getString("foto"));
+
+	                estudantes.add(estudante);
+	            }
+	        }
+	    } finally {
+	        desconectar();
+	    }
+
+	    return estudantes;
+	}
 
   public boolean excluir(Estudante estudante) throws SQLException {
 
@@ -158,4 +248,23 @@ public class EstudanteDAO {
       desconectar();
     }
   }
+  
+  public int contarTotal() throws SQLException {
+	    int totalEstudantes = 0;
+	    String sql = "SELECT COUNT(*) FROM estudante";
+
+	    conectar();
+
+	    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+	        try (ResultSet resultSet = statement.executeQuery()) {
+	            if (resultSet.next()) {
+	                totalEstudantes = resultSet.getInt(1);
+	            }
+	        }
+	    } finally {
+	        desconectar();
+	    }
+
+	    return totalEstudantes;
+	}
 }
