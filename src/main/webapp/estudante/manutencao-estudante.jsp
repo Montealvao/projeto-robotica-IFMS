@@ -6,28 +6,31 @@
 
 <t:layout titulo="pagina-estudantes">
 
-	<t:header secaoKey="breadcrumb.gerenciar"
-          paiKey="breadcrumb.gerenciar"
-          paiUrl="#"
-          atualKey="pagina.manutencao.estudantes">
-	<h1>
-		<fmt:message key="pagina.manutencao.estudantes" />
-	</h1>
-	<p>
-		<fmt:message key="pagina.manutencao.estudantes.desc" />
-	</p>
-</t:header>
+	<t:header secaoKey="breadcrumb.gerenciar" paiKey="breadcrumb.gerenciar"
+		paiUrl="#" atualKey="pagina.manutencao.estudantes">
+		<h1>
+			<fmt:message key="pagina.manutencao.estudantes" />
+		</h1>
+		<p>
+			<fmt:message key="pagina.manutencao.estudantes.desc" />
+		</p>
+	</t:header>
 
 	<section class="block">
 		<div class="container">
+
+			<t:filtro actionUrl="/estudante" acao="admin-estudante"
+				placeholderKey="filtro.buscar.estudante.placeholder"
+				valorBusca="${busca}" periodos="${listaPeriodos}"
+				periodoSelecionado="${periodoId}" />
 
 			<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
 
 			<div class="d-flex justify-content-end mb-3">
 				<a href="${pageContext.request.contextPath}/estudante?acao=criar"
 					class="btn btn-neon btn-sm"> <i
-					class="fa-solid fa-user-plus me-1"></i>
-				<fmt:message key="botao.novo.estudante" />
+					class="fa-solid fa-user-plus me-1"></i> <fmt:message
+						key="botao.novo.estudante" />
 				</a>
 			</div>
 
@@ -66,35 +69,13 @@
 											</c:choose></td>
 										<td><c:out value="${estudante.nome}"></c:out></td>
 										<td>3</td>
-										<td class="text-end"><a
-											href="${pageContext.request.contextPath}/estudante?acao=editar&id=${estudante.id}"
-											class="btn btn-ghost btn-sm me-1"> <i
-												class="fa-solid fa-pen me-1"></i>
-											<fmt:message key="botao.editar" />
-										</a> <a
-											href="${pageContext.request.contextPath}/estudante?acao=excluir&id=${estudante.id}"
-											class="btn btn-danger-tech btn-sm"
-											onclick="return confirm('<fmt:message key="confirmacao.exclusao" />');">
-												<i class="fa-solid fa-trash-can me-1"></i>
-											<fmt:message key="botao.excluir" />
-										</a></td>
+										<td class="text-end"><t:botoesAcao urlBase="/estudante"
+												id="${estudante.id}" /></td>
 									</tr>
 								</c:forEach>
 							</c:when>
 							<c:otherwise>
-								<tr>
-									<td colspan="5">
-										<div
-											class="alert alert-success alert-dismissible fade show mb-0"
-											role="alert">
-											<i class="fa-solid fa-circle-check me-2"></i>
-											<fmt:message key="alerta.nenhum.estudante" />
-											<button type="button" class="btn-close"
-												data-bs-dismiss="alert"
-												aria-label="<fmt:message key='alerta.fechar' />"></button>
-										</div>
-									</td>
-								</tr>
+								<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
 							</c:otherwise>
 						</c:choose>
 					</tbody>
@@ -106,17 +87,8 @@
 				<fmt:message key="nota.integridade.desc" />
 			</div>
 
-			<nav class="mt-4" aria-label="Paginação">
-				<ul class="pagination justify-content-center mb-0">
-					<li class="page-item disabled"><a class="page-link" href="#"><fmt:message
-								key="paginacao.anterior" /></a></li>
-					<li class="page-item active"><a class="page-link" href="#">1</a></li>
-					<li class="page-item"><a class="page-link" href="#">2</a></li>
-					<li class="page-item"><a class="page-link" href="#">3</a></li>
-					<li class="page-item"><a class="page-link" href="#"><fmt:message
-								key="paginacao.proxima" /></a></li>
-				</ul>
-			</nav>
+			<t:paginacao urlBase="/estudante?acao=admin-estudante"
+				paginaAtual="${paginaAtual}" totalPaginas="${totalPaginas}" />
 
 		</div>
 	</section>

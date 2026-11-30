@@ -6,12 +6,6 @@
 
 <t:layout titulo="pagina-estudantes">
 
-	<div class="container mt-4">
-		<h2 class="mb-3">
-			<fmt:message key="titulo.pagina.estudantes" />
-		</h2>
-	</div>
-
 	<t:header secaoKey="sec.pessoas.label" atualKey="breadcrumb.estudantes">
 		<h1>
 			<fmt:message key="breadcrumb.estudantes" />
@@ -19,6 +13,7 @@
 		<p>
 			<fmt:message key="page.estudantes.desc" />
 		</p>
+	
 	</t:header>
 
 	<section class="block">
