@@ -1,6 +1,5 @@
 package br.edu.ifms.projetoroboticaifms.dao;
 
-import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -8,10 +7,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import br.edu.ifms.projetoroboticaifms.dao.util.Conexao;
 import br.edu.ifms.projetoroboticaifms.model.Estudante;

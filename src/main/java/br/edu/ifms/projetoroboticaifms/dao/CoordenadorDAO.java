@@ -62,34 +62,124 @@ public class CoordenadorDAO {
       desconectar();
     }
   }
+  
+  public int contarTotal(String busca, Long periodoId) throws SQLException {
+	    int totalCoordenadores = 0;
+	    List<Object> parametros = new ArrayList<>();
 
-  public List<Coordenador> listarTodosCoordenadores() throws SQLException {
-    List<Coordenador> listaCoordenadores = new ArrayList<Coordenador>();
+	    StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM coordenador e WHERE 1=1");
 
-    String sql = "SELECT * FROM coordenador";
+	    if (busca != null && !busca.isBlank()) {
+	        sql.append(" AND e.nome ILIKE ?");
+	        parametros.add("%" + busca.trim() + "%");
+	    }
 
-    conectar();
+	    if (periodoId != null && periodoId > 0) {
+	        sql.append(" AND EXISTS (")
+	           .append("SELECT 1 FROM participacao p ")
+	           .append("INNER JOIN atividade_periodo ap ON ap.atividade_id = p.atividade_id ")
+	           .append("WHERE p.coordenador_id = e.id AND ap.periodo_id = ?")
+	           .append(")");
+	        parametros.add(periodoId);
+	    }
 
-    Statement statement = connection.createStatement();
-    ResultSet resultSet = statement.executeQuery(sql);
+	    conectar();
 
-    while (resultSet.next()) {
-      Coordenador coordenador = new Coordenador();
-      coordenador.setId(resultSet.getLong("id"));
-      coordenador.setNome(resultSet.getString("nome"));
-      coordenador.setMinibio(resultSet.getString("minibio"));
-      coordenador.setFoto(resultSet.getString("foto"));
+	    try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+	        for (int i = 0; i < parametros.size(); i++) {
+	            statement.setObject(i + 1, parametros.get(i));
+	        }
 
-      listaCoordenadores.add(coordenador);
-    }
+	        try (ResultSet resultSet = statement.executeQuery()) {
+	            if (resultSet.next()) {
+	                totalCoordenadores = resultSet.getInt(1);
+	            }
+	        }
+	    } finally {
+	        desconectar();
+	    }
 
-    resultSet.close();
-    statement.close();
+	    return totalCoordenadores;
+	}
 
-    desconectar();
+	public List<Coordenador> filtrarPaginado(String busca, Long periodoId, int limite, int offset)
+	        throws SQLException {
+	    List<Coordenador> coordenadores = new ArrayList<>();
+	    List<Object> parametros = new ArrayList<>();
 
-	return listaCoordenadores;
-  }
+	    StringBuilder sql = new StringBuilder(
+	        "SELECT e.id, e.nome, e.minibio, e.foto FROM coordenador e WHERE 1=1");
+
+	    if (busca != null && !busca.isBlank()) {
+	        sql.append(" AND e.nome ILIKE ?");
+	        parametros.add("%" + busca.trim() + "%");
+	    }
+
+	    if (periodoId != null && periodoId > 0) {
+	        sql.append(" AND EXISTS (")
+	           .append("SELECT 1 FROM participacao p ")
+	           .append("INNER JOIN atividade_periodo ap ON ap.atividade_id = p.atividade_id ")
+	           .append("WHERE p.coordenador_id = e.id AND ap.periodo_id = ?")
+	           .append(")");
+	        parametros.add(periodoId);
+	    }
+
+	    sql.append(" ORDER BY e.nome ASC, e.id ASC LIMIT ? OFFSET ?");
+	    parametros.add(limite);
+	    parametros.add(offset);
+
+	    conectar();
+
+	    try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+	        for (int i = 0; i < parametros.size(); i++) {
+	            statement.setObject(i + 1, parametros.get(i));
+	        }
+
+	        try (ResultSet resultSet = statement.executeQuery()) {
+	            while (resultSet.next()) {
+	                Coordenador coordenador = new Coordenador();
+	                coordenador.setId(resultSet.getLong("id"));
+	                coordenador.setNome(resultSet.getString("nome"));
+	                coordenador.setMinibio(resultSet.getString("minibio"));
+	                coordenador.setFoto(resultSet.getString("foto"));
+
+	                coordenadores.add(coordenador);
+	            }
+	        }
+	    } finally {
+	        desconectar();
+	    }
+
+	    return coordenadores;
+	}
+  
+  public List<Coordenador> listarTodosCoordenadores(int limite, int offset) throws SQLException {
+	    List<Coordenador> coordenadores = new ArrayList<>();
+	    String sql = "SELECT id, nome, minibio, foto FROM coordenador ORDER BY nome ASC, id ASC LIMIT ? OFFSET ?";
+
+	    conectar();
+
+	    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+	        statement.setInt(1, limite);
+	        statement.setInt(2, offset);
+
+	        try (ResultSet resultSet = statement.executeQuery()) {
+	            while (resultSet.next()) {
+	                Coordenador coordenador = new Coordenador();
+	                coordenador.setId(resultSet.getLong("id"));
+	                coordenador.setNome(resultSet.getString("nome"));
+	                coordenador.setMinibio(resultSet.getString("minibio"));
+	                coordenador.setFoto(resultSet.getString("foto"));
+
+	                coordenadores.add(coordenador);
+	            }
+	        }
+	    } finally {
+	        desconectar();
+	    }
+
+	    return coordenadores;
+	}
 
   public boolean excluir(Coordenador coordenador) throws SQLException {
 
@@ -153,4 +243,23 @@ public class CoordenadorDAO {
       desconectar();
     }
   }
+  
+  public int contarTotal() throws SQLException {
+	    int totalCoordenadores = 0;
+	    String sql = "SELECT COUNT(*) FROM coordenador";
+
+	    conectar();
+
+	    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+	        try (ResultSet resultSet = statement.executeQuery()) {
+	            if (resultSet.next()) {
+	                totalCoordenadores = resultSet.getInt(1);
+	            }
+	        }
+	    } finally {
+	        desconectar();
+	    }
+
+	    return totalCoordenadores;
+	}
 }

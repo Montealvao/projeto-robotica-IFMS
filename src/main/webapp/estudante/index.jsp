@@ -13,21 +13,19 @@
 		<p>
 			<fmt:message key="page.estudantes.desc" />
 		</p>
-	
+
 	</t:header>
 
 	<section class="block">
 		<div class="container">
-
-			<t:filtro actionUrl="/estudante" acao="estudante"
-				placeholderKey="filtro.buscar.estudante.placeholder"
-				valorBusca="${busca}" periodos="${listaPeriodos}"
-				periodoSelecionado="${periodoId}" />
-
-			<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
-
 			<div class="row g-4">
 
+				<t:filtro actionUrl="/estudante" acao="estudante"
+					placeholderKey="filtro.buscar.estudante.placeholder"
+					valorBusca="${busca}" periodos="${listaPeriodos}"
+					periodoSelecionado="${periodoId}" />
+
+				<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
 				<jsp:include page="/WEB-INF/includes/lista-vazia.jsp">
 					<jsp:param name="vazio" value="${empty listaEstudantes}" />
 				</jsp:include>
@@ -62,7 +60,9 @@
 										<span class="badge badge-type px-2 py-1">3 <fmt:message
 												key="label.atividades.min" /></span>
 									</div>
-									<a href="${pageContext.request.contextPath}/estudante?acao=detalhar&id=${estudante.id}" class="small d-inline-block mt-2"><fmt:message
+									<a
+										href="${pageContext.request.contextPath}/estudante?acao=detalhar&id=${estudante.id}"
+										class="small d-inline-block mt-2"><fmt:message
 											key="btn.ver.perfil" /></a>
 								</div>
 							</div>
