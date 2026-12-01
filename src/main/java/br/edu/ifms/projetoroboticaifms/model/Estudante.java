@@ -1,18 +1,6 @@
 package br.edu.ifms.projetoroboticaifms.model;
 
 public class Estudante {
-  @Override
-  public String toString() {
-    return "Estudante [id="
-        + id
-        + ", nome="
-        + nome
-        + ", minibio="
-        + minibio
-        + ", foto="
-        + foto
-        + "]";
-  }
 
 private Long id;
   private String nome;
@@ -60,4 +48,18 @@ public Estudante(String nome, String minibio, String foto) {
   public void setFoto(String foto) {
     this.foto = foto;
   }
+  
+  @Override
+  public String toString() {
+    return "Estudante [id="
+        + id
+        + ", nome="
+        + nome
+        + ", minibio="
+        + minibio
+        + ", foto="
+        + foto
+        + "]";
+  }
+
 }

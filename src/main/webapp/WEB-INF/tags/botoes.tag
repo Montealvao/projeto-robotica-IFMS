@@ -1,17 +1,13 @@
 <%@ tag language="java" pageEncoding="UTF-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 
-<%@ attribute name="urlCancelar" required="true"%>
-<%@ attribute name="salvarKey" required="false"%>
-<%@ attribute name="cancelarKey" required="false"%>
+<%@ attribute name="urlCancelar" required="true" type="java.lang.String"%>
 
-<div class="d-flex gap-2">
-	<button type="submit" class="btn btn-neon px-4">
-		<i class="fa-solid fa-floppy-disk me-2"></i>
-		<fmt:message key="${not empty salvarKey ? salvarKey : 'geral.botao.salvar'}" />
+<div class="d-flex gap-2 mt-4">
+	<button type="submit" class="btn btn-neon">
+		<i class="fa-solid fa-check me-1"></i>
+		<fmt:message key="geral.salvar" />
 	</button>
-	<a class="btn btn-ghost px-4"
-		href="${pageContext.request.contextPath}${urlCancelar}"><fmt:message
-			key="${not empty cancelarKey ? cancelarKey : 'geral.botao.cancelar'}" /></a>
-</div>
+	<a href="${pageContext.request.contextPath}${urlCancelar}"
+		class="btn btn-ghost px-4"> <fmt:message key="geral.cancelar" />
+	</a>

@@ -77,9 +77,7 @@
 								</div>
 							</div>
 
-							<t:botoes urlCancelar="/estudante?acao=admin-estudante"
-								salvarKey="estudante.botao.salvar"
-								cancelarKey="estudante.botao.cancelar" />
+							<t:botoes urlCancelar="/estudante?acao=admin-estudante" />
 
 						</form>
 
