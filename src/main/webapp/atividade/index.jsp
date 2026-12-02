@@ -1,87 +1,95 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
+<t:layout titulo="pagina-atividades">
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<title>Listagem de Atividades</title>
-<link rel="stylesheet"
-	href="${pageContext.request.contextPath}/resources/bootstrap-5.1.3-dist/css/bootstrap.min.css">
-</head>
-<body>
+	<t:header secaoKey="label.registros" atualKey="breadcrumb.atividades">
+		<h1>
+			<fmt:message key="breadcrumb.atividades" />
+		</h1>
+		<p>
+			<fmt:message key="page.atividades.desc" />
+		</p>
+	</t:header>
 
-	<div class="container mt-4">
-		<h2 class="mb-3">
-			<fmt:message key="atividade.titulo.listar" />
-		</h2>
+	<section class="block">
+		<div class="container">
 
-		<c:if test="${not empty param.msg}">
-			<div class="alert alert-success alert-dismissible fade show" role="alert">
-				Aviso do sistema: ${param.msg}
-				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar">
-				</button>
-			</div>
-		</c:if>
-		
-		<c:if test="${empty listaAtividades}">
-			<div class="alert alert-info" role="alert">
-				<fmt:message key="estudante.titulo.sem_cadastro" />
-			</div>
+			<t:filtro actionUrl="/atividade" acao="atividade"
+				placeholderKey="filtro.buscar.placeholder" valorBusca="${busca}"
+				exibirTipo="true" tipoSelecionado="${tipo}" exibirSituacao="true"
+				situacaoSelecionada="${situacao}" />
 
-		</c:if>
+			<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
+			
+			<jsp:include page="/WEB-INF/includes/lista-vazia.jsp">
+				<jsp:param name="vazio" value="${empty listaAtividades}" />
+			</jsp:include>
 
-		<a class="btn btn-primary mb-3" href="${pageContext.request.contextPath}/atividade?acao=criar">
-			<fmt:message key="atividade.titulo.criar" />
-		</a>
-		
-		<c:if test="${not empty listaAtividades}">
-			<div class="table-responsive">
-				<table class="table table-striped table-hover table-bordered">
-					<thead class="table-dark">
-						<tr>
-							<th><fmt:message key="atividade.coluna.id" /></th>
-							<th><fmt:message key="atividade.coluna.titulo" /></th>
-							<th><fmt:message key="atividade.coluna.tipo" /></th>
-							<th><fmt:message key="atividade.coluna.descricao" /></th>
-							<th><fmt:message key="atividade.coluna.data_inicio" /></th>
-							<th><fmt:message key="atividade.coluna.data_fim" /></th>
-							<th><fmt:message key="atividade.coluna.situacao" /></th>
-							<th><fmt:message key="atividade.coluna.coordenador_id" /></th>
-							<th><fmt:message key="atividade.coluna.acoes" /></th>
-						</tr>
-					</thead>
-					<tbody>
-						<c:forEach var="atividade" items="${listaAtividades}">
-							<tr>
-								<td><c:out value="${atividade.getId()}" /></td>
-								<td><c:out value="${atividade.getTitulo()}" /></td>
-								<td><c:out value="${atividade.getTipo()}" /></td>
-								<td><c:out value="${atividade.getDescricao()}" /></td>
-								<td><c:out value="${atividade.getDataInicio()}" /></td>
-								<td><c:out value="${atividade.getDataFim()}" /></td>
-								<td><c:out value="${atividade.getSituacao()}" /></td>
-								<td><c:out value="${atividade.getCoordenadorId()}" /></td>
-								<td>
-									<a href="${pageContext.request.contextPath}/atividade?acao=excluir&id=${atividade.getId()}"
-										class="btn btn-danger btn-sm"
-										onclick="return confirm('A atividade ${atividade.getTitulo()} será excluída permanetemente.');">
-										<fmt:message key="atividade.botao.apagar" />
+			<c:if test="${not empty listaAtividades}">
+				<h2 class="semester">
+					2026/2 <span><fmt:message key="semestre.segundo" /></span>
+				</h2>
+
+				<div class="row g-4">
+					<c:forEach var="atividade" items="${listaAtividades}">
+						<div class="col-md-6">
+							<div class="tcard">
+								<div class="d-flex justify-content-between mb-2">
+									<span class="badge badge-type px-2 py-1"> <c:out
+											value="${atividade.tipo}" />
+									</span>
+
+									<c:choose>
+										<c:when test="${atividade.situacao eq 'Concluída'}">
+											<span class="badge badge-status px-2 py-1"
+												style="color: var(--neon); background: var(--neon-dim); border-color: rgba(25, 230, 180, .35)">
+												<fmt:message key="badge.concluida" />
+											</span>
+										</c:when>
+										<c:when test="${atividade.situacao eq 'Em andamento'}">
+											<span class="badge badge-status px-2 py-1"> <fmt:message
+													key="badge.andamento" />
+											</span>
+										</c:when>
+										<c:otherwise>
+											<span class="badge badge-status px-2 py-1"> <fmt:message
+													key="opcao.planejada" />
+											</span>
+										</c:otherwise>
+									</c:choose>
+								</div>
+
+								<h3>
+									<c:out value="${atividade.titulo}" />
+								</h3>
+								<p class="clamp-3">
+									<c:out value="${atividade.descricao}" />
+								</p>
+
+								<hr style="border-color: var(--line); opacity: 1">
+
+								<div class="d-flex justify-content-between small text-muted-2">
+									<span><i class="fa-regular fa-calendar me-1"></i>2026/2</span>
+									<a
+										href="${pageContext.request.contextPath}/atividade?acao=detalhar&id=${atividade.id}">
+										<fmt:message key="btn.detalhes" /> <i
+										class="fa-solid fa-arrow-right ms-1"></i>
 									</a>
-								</td>
-							</tr>
-						</c:forEach>
-					</tbody>
-				</table>
-			</div>
-		</c:if>
-	</div>
+								</div>
+							</div>
+						</div>
+					</c:forEach>
+				</div>
+			</c:if>
 
-	<script src="${pageContext.request.contextPath}/resources/jquery-3.6.0-dist/jquery-3.6.0.min.js"></script>
-	
-	<script src="${pageContext.request.contextPath}/resources/bootstrap-5.1.3-dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+			<t:paginacao urlBase="${urlPaginacao}" paginaAtual="${paginaAtual}"
+				totalPaginas="${totalPaginas}" />
+
+		</div>
+	</section>
+
+</t:layout>

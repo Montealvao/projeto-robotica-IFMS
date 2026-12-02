@@ -26,6 +26,7 @@
 					periodoSelecionado="${periodoId}" />
 
 				<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
+				
 				<jsp:include page="/WEB-INF/includes/lista-vazia.jsp">
 					<jsp:param name="vazio" value="${empty listaEstudantes}" />
 				</jsp:include>

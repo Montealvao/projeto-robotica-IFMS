@@ -194,7 +194,7 @@ public class EstudanteController extends HttpServlet {
 	        }
 	        estudanteDAO.atualizarEstudante(novoEstudante);
 	        chaveMensagem = "estudante.msg.atualizado";
-	        chaveRedirecionamento = "/estudante?acao=estudante";
+	        chaveRedirecionamento = "/estudante?acao=admin-estudante";
 
 	      } catch (SQLException e) {
 	        throw new ServletException("Não foi possível atualizar o estudante.", e);
