@@ -31,7 +31,7 @@
 			<div class="d-flex justify-content-end mb-3">
 				<a href="${pageContext.request.contextPath}/atividade?acao=criar"
 					class="btn btn-neon btn-sm">
-					<i class="fa-solid fa-plus me-1"></i>
+					<i class="fa-solid fa-diagram-project me-1"></i>
 					<fmt:message key="atividade.titulo.criar" />
 				</a>
 			</div>
