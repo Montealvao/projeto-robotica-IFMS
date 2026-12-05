@@ -8,7 +8,7 @@ public class Coordenador {
 	private Long id;
 	private String nome;
 	private String minibio;
-	private String foto;
+	private String foto;	
 
 	private List<Atividade> atividades = new ArrayList<>();
 

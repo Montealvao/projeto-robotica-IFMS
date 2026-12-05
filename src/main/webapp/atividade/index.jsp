@@ -24,10 +24,6 @@
 				situacaoSelecionada="${situacao}" />
 
 			<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
-			
-			<jsp:include page="/WEB-INF/includes/lista-vazia.jsp">
-				<jsp:param name="vazio" value="${empty listaAtividades}" />
-			</jsp:include>
 
 			<c:if test="${not empty listaAtividades}">
 				<h2 class="semester">
@@ -35,6 +31,8 @@
 				</h2>
 
 				<div class="row g-4">
+								<c:choose>
+					<c:when test="${not empty listaAtividades}">
 					<c:forEach var="atividade" items="${listaAtividades}">
 						<div class="col-md-6">
 							<div class="tcard">
@@ -46,7 +44,7 @@
 									<c:choose>
 										<c:when test="${atividade.situacao eq 'Concluída'}">
 											<span class="badge badge-status px-2 py-1"
-												style="color: var(--neon); background: var(--neon-dim); border-color: rgba(25, 230, 180, .35)">
+												style="color: var(- -neon); background: var(- -neon-dim); border-color: rgba(25, 230, 180, .35)">
 												<fmt:message key="badge.concluida" />
 											</span>
 										</c:when>
@@ -70,7 +68,7 @@
 									<c:out value="${atividade.descricao}" />
 								</p>
 
-								<hr style="border-color: var(--line); opacity: 1">
+								<hr style="border-color: var(- -line); opacity: 1">
 
 								<div class="d-flex justify-content-between small text-muted-2">
 									<span><i class="fa-regular fa-calendar me-1"></i>2026/2</span>
@@ -83,6 +81,13 @@
 							</div>
 						</div>
 					</c:forEach>
+					</c:when>
+					<c:otherwise>
+						<div class="col-12">
+							<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
+						</div>
+					</c:otherwise>
+					</c:choose>
 				</div>
 			</c:if>
 
