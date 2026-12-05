@@ -1,89 +1,98 @@
 package br.edu.ifms.projetoroboticaifms.model;
 
 public class Participacao {
-  private Long estudanteId;
-  private Long atividadeId;
-  private String funcao;
-  private String descricaoContribuicao;
+	private Long estudanteId;
+	private Long atividadeId;
+	private String funcao;
+	private String descricaoContribuicao;
 
-  // campos auxiliares... associação via join
-  private String estudanteNome;
-  private String estudanteFoto;
-  private String atividadeTitulo;
-  private String atividadeTipo;
-  private String periodosDescricao;
+	// campos auxiliares... associação via join
+	private String estudanteNome;
+	private String estudanteFoto;
+	private String atividadeTitulo;
+	private String atividadeTipo;
+	private String periodosDescricao;
 
-  public Participacao() {}
+	public Participacao() {
+	}
 
-  public Long getEstudanteId() {
-    return estudanteId;
-  }
+	public Participacao(Long estudanteId, Long atividadeId, String funcao, String descricaoContribuicao) {
+		super();
+		this.estudanteId = estudanteId;
+		this.atividadeId = atividadeId;
+		this.funcao = funcao;
+		this.descricaoContribuicao = descricaoContribuicao;
+	}
 
-  public void setEstudanteId(Long estudanteId) {
-    this.estudanteId = estudanteId;
-  }
+	public Long getEstudanteId() {
+		return estudanteId;
+	}
 
-  public Long getAtividadeId() {
-    return atividadeId;
-  }
+	public void setEstudanteId(Long estudanteId) {
+		this.estudanteId = estudanteId;
+	}
 
-  public void setAtividadeId(Long atividadeId) {
-    this.atividadeId = atividadeId;
-  }
+	public Long getAtividadeId() {
+		return atividadeId;
+	}
 
-  public String getFuncao() {
-    return funcao;
-  }
+	public void setAtividadeId(Long atividadeId) {
+		this.atividadeId = atividadeId;
+	}
 
-  public void setFuncao(String funcao) {
-    this.funcao = funcao;
-  }
+	public String getFuncao() {
+		return funcao;
+	}
 
-  public String getDescricaoContribuicao() {
-    return descricaoContribuicao;
-  }
+	public void setFuncao(String funcao) {
+		this.funcao = funcao;
+	}
 
-  public void setDescricaoContribuicao(String descricaoContribuicao) {
-    this.descricaoContribuicao = descricaoContribuicao;
-  }
+	public String getDescricaoContribuicao() {
+		return descricaoContribuicao;
+	}
 
-  public String getEstudanteNome() {
-    return estudanteNome;
-  }
+	public void setDescricaoContribuicao(String descricaoContribuicao) {
+		this.descricaoContribuicao = descricaoContribuicao;
+	}
 
-  public void setEstudanteNome(String estudanteNome) {
-    this.estudanteNome = estudanteNome;
-  }
+	public String getEstudanteNome() {
+		return estudanteNome;
+	}
 
-  public String getEstudanteFoto() {
-    return estudanteFoto;
-  }
+	public void setEstudanteNome(String estudanteNome) {
+		this.estudanteNome = estudanteNome;
+	}
 
-  public void setEstudanteFoto(String estudanteFoto) {
-    this.estudanteFoto = estudanteFoto;
-  }
+	public String getEstudanteFoto() {
+		return estudanteFoto;
+	}
 
-  public String getAtividadeTitulo() {
-    return atividadeTitulo;
-  }
+	public void setEstudanteFoto(String estudanteFoto) {
+		this.estudanteFoto = estudanteFoto;
+	}
 
-  public void setAtividadeTitulo(String atividadeTitulo) {
-    this.atividadeTitulo = atividadeTitulo;
-  }
+	public String getAtividadeTitulo() {
+		return atividadeTitulo;
+	}
 
-  public String getAtividadeTipo() {
-    return atividadeTipo;
-  }
+	public void setAtividadeTitulo(String atividadeTitulo) {
+		this.atividadeTitulo = atividadeTitulo;
+	}
 
-  public void setAtividadeTipo(String atividadeTipo) {
-    this.atividadeTipo = atividadeTipo;
-  }
+	public String getAtividadeTipo() {
+		return atividadeTipo;
+	}
 
-  public String getPeriodosDescricao() {
-    return periodosDescricao;
-  }
+	public void setAtividadeTipo(String atividadeTipo) {
+		this.atividadeTipo = atividadeTipo;
+	}
 
-  public void setPeriodosDescricao(String periodosDescricao) {
-    this.periodosDescricao = periodosDescricao;
-  }
+	public String getPeriodosDescricao() {
+		return periodosDescricao;
+	}
+
+	public void setPeriodosDescricao(String periodosDescricao) {
+		this.periodosDescricao = periodosDescricao;
+	}
 }

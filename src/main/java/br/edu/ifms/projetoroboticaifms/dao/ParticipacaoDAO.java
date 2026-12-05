@@ -133,8 +133,7 @@ public class ParticipacaoDAO {
 
       try (ResultSet resultSet = statement.executeQuery()) {
         if (resultSet.next()) {
-          participacao = asasasas(resultSet);
-        }
+        	participacao = mapearParticipacao(resultSet);        }
       }
     } finally {
       desconectar();
