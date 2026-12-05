@@ -23,7 +23,7 @@ public class PeriodoLetivoController extends HttpServlet {
   private PeriodoLetivoDAO periodoLetivoDAO;
 
   @Override
-  public void init() {
+  public void init() throws ServletException {
     periodoLetivoDAO = new PeriodoLetivoDAO();
   }
 
@@ -36,43 +36,59 @@ public class PeriodoLetivoController extends HttpServlet {
   @Override
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
+    request.setCharacterEncoding("UTF-8");
+    response.setCharacterEncoding("UTF-8");
+    response.setContentType("text/html; charset=UTF-8");
     processarRequisicao(request, response);
   }
 
   private void processarRequisicao(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
-    request.setCharacterEncoding("UTF-8");
-    String acao = request.getParameter("acao");
 
-    if (acao == null || acao.isBlank()) {
-      acao = "admin-periodo";
+    String acao = request.getParameter("acao");
+    String homeUrl = request.getContextPath() + "/";
+
+    if (acao == null) {
+      response.sendRedirect(homeUrl);
+      return;
     }
 
     try {
       switch (acao) {
-        case "criar":
-          exibirFormulario(request, response);
+        case "excluir":
+          apagarPeriodo(request, response);
           break;
-        case "editar":
-          editarPeriodo(request, response);
+        case "admin-periodo":
+          manutencaoPeriodo(request, response);
+          break;
+        case "criar":
+          criarPeriodo(request, response);
           break;
         case "salvar":
           gravarPeriodo(request, response);
           break;
-        case "excluir":
-          excluirPeriodo(request, response);
+        case "editar":
+          editarPeriodo(request, response);
           break;
-        case "admin-periodo":
         default:
-          carregarPaginaPeriodos(request, response);
+          response.sendRedirect(homeUrl);
           break;
       }
-    } catch (SQLException e) {
-      throw new ServletException("Erro no banco de dados ao processar períodos letivos", e);
+    } catch (Exception ex) {
+      throw new ServletException(ex);
     }
   }
 
-  private void exibirFormulario(HttpServletRequest request, HttpServletResponse response)
+  private void manutencaoPeriodo(HttpServletRequest request, HttpServletResponse response)
+      throws SQLException, ServletException, IOException {
+    carregarPaginaPeriodos(request, "admin-periodo", 10);
+
+    RequestDispatcher dispatcher =
+        request.getRequestDispatcher("/periodo/manutencao-periodo.jsp");
+    dispatcher.forward(request, response);
+  }
+
+  private void criarPeriodo(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     RequestDispatcher dispatcher =
         request.getRequestDispatcher("/periodo/formulario-periodo.jsp");
@@ -85,7 +101,7 @@ public class PeriodoLetivoController extends HttpServlet {
     PeriodoLetivo periodo = periodoLetivoDAO.buscarPorId(id);
 
     request.setAttribute("periodo", periodo);
-    exibirFormulario(request, response);
+    criarPeriodo(request, response);
   }
 
   private void gravarPeriodo(HttpServletRequest request, HttpServletResponse response)
@@ -109,21 +125,21 @@ public class PeriodoLetivoController extends HttpServlet {
     } catch (NumberFormatException e) {
       request.setAttribute("erro", "periodo.msg.semestre.invalido");
       request.setAttribute("periodo", periodo);
-      exibirFormulario(request, response);
+      criarPeriodo(request, response);
       return;
     }
 
     if (ano < 2000 || ano > 2100 || (semestre != 1 && semestre != 2)) {
       request.setAttribute("erro", "periodo.msg.semestre.invalido");
       request.setAttribute("periodo", periodo);
-      exibirFormulario(request, response);
+      criarPeriodo(request, response);
       return;
     }
 
     if (periodoLetivoDAO.existeAnoSemestre(ano, semestre, id)) {
       request.setAttribute("erro", "periodo.msg.duplicado");
       request.setAttribute("periodo", periodo);
-      exibirFormulario(request, response);
+      criarPeriodo(request, response);
       return;
     }
 
@@ -140,7 +156,7 @@ public class PeriodoLetivoController extends HttpServlet {
     response.sendRedirect(request.getContextPath() + "/periodo?acao=admin-periodo");
   }
 
-  private void excluirPeriodo(HttpServletRequest request, HttpServletResponse response)
+  private void apagarPeriodo(HttpServletRequest request, HttpServletResponse response)
       throws SQLException, IOException {
     long id = Long.parseLong(request.getParameter("id"));
     PeriodoLetivo periodo = new PeriodoLetivo();
@@ -164,27 +180,29 @@ public class PeriodoLetivoController extends HttpServlet {
     response.sendRedirect(request.getContextPath() + "/periodo?acao=admin-periodo");
   }
 
-  private void carregarPaginaPeriodos(HttpServletRequest request, HttpServletResponse response)
-      throws SQLException, ServletException, IOException {
-    String busca = request.getParameter("busca");
-    String paginaStr = request.getParameter("pagina");
-
+  private void carregarPaginaPeriodos(
+      HttpServletRequest request, String acaoAtual, int itensPorPagina) throws SQLException {
     int paginaAtual = 1;
-    if (paginaStr != null && !paginaStr.isBlank()) {
+    String paginaParam = request.getParameter("pagina");
+    if (paginaParam != null && !paginaParam.isBlank()) {
       try {
-        paginaAtual = Math.max(1, Integer.parseInt(paginaStr));
-      } catch (NumberFormatException ignored) {
+        paginaAtual = Math.max(1, Integer.parseInt(paginaParam));
+      } catch (NumberFormatException e) {
         paginaAtual = 1;
       }
     }
 
-    int itensPorPagina = 10;
+    String busca = request.getParameter("busca");
+    if (busca != null) {
+      busca = busca.trim();
+    }
+
     int totalRegistros = periodoLetivoDAO.contarTotal(busca);
     int totalPaginas = (int) Math.ceil((double) totalRegistros / itensPorPagina);
-    if (totalPaginas < 1) {
-      totalPaginas = 1;
-    }
-    if (paginaAtual > totalPaginas) {
+
+    if (paginaAtual < 1) {
+      paginaAtual = 1;
+    } else if (totalPaginas > 0 && paginaAtual > totalPaginas) {
       paginaAtual = totalPaginas;
     }
 
@@ -192,12 +210,11 @@ public class PeriodoLetivoController extends HttpServlet {
     List<PeriodoLetivo> listaPeriodos =
         periodoLetivoDAO.filtrarPaginado(busca, itensPorPagina, offset);
 
-    StringBuilder urlPaginacao =
-        new StringBuilder(request.getContextPath()).append("/periodo?acao=admin-periodo");
-    if (busca != null && !busca.isBlank()) {
+    StringBuilder urlPaginacao = new StringBuilder("/periodo?acao=").append(acaoAtual);
+    if (busca != null && !busca.isEmpty()) {
       urlPaginacao
           .append("&busca=")
-          .append(URLEncoder.encode(busca.trim(), StandardCharsets.UTF_8));
+          .append(URLEncoder.encode(busca, StandardCharsets.UTF_8));
     }
 
     request.setAttribute("listaPeriodos", listaPeriodos);
@@ -205,9 +222,5 @@ public class PeriodoLetivoController extends HttpServlet {
     request.setAttribute("paginaAtual", paginaAtual);
     request.setAttribute("totalPaginas", totalPaginas);
     request.setAttribute("urlPaginacao", urlPaginacao.toString());
-
-    RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/periodo/manutencao-periodo.jsp");
-    dispatcher.forward(request, response);
   }
 }

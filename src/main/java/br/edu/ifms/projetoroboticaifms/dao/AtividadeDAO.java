@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,48 +32,140 @@ public class AtividadeDAO {
   }
 
   private Atividade mapearAtividade(ResultSet resultSet) throws SQLException {
-    return new Atividade(
-        resultSet.getLong("id"),
-        resultSet.getString("titulo"),
-        resultSet.getString("tipo"),
-        resultSet.getString("descricao"),
-        resultSet.getDate("data_inicio"),
-        resultSet.getDate("data_fim"),
-        resultSet.getString("situacao"),
-        resultSet.getLong("coordenador_id"));
+    Atividade atividade = new Atividade();
+    atividade.setId(resultSet.getLong("id"));
+    atividade.setTitulo(resultSet.getString("titulo"));
+    atividade.setTipo(resultSet.getString("tipo"));
+    atividade.setDescricao(resultSet.getString("descricao"));
+    atividade.setDataInicio(resultSet.getDate("data_inicio"));
+    atividade.setDataFim(resultSet.getDate("data_fim"));
+    atividade.setSituacao(resultSet.getString("situacao"));
+
+    long coordenadorId = resultSet.getLong("coordenador_id");
+    if (!resultSet.wasNull()) {
+      atividade.setCoordenadorId(coordenadorId);
+    }
+
+    return atividade;
   }
 
-  public Atividade inserirAtividade(Atividade atividade) throws SQLException {
-    String sql = "INSERT INTO atividade "
-        + "(titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id) "
-        + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+  private void inserirVinculosPeriodos(Connection conn, long atividadeId, List<Long> periodoIds)
+      throws SQLException {
+    if (periodoIds == null || periodoIds.isEmpty()) {
+      return;
+    }
 
-    PreparedStatement statement = null;
+    String sqlPeriodo =
+        "INSERT INTO atividade_periodo (atividade_id, periodo_id) VALUES (?, ?)";
+
+    try (PreparedStatement stmtPeriodo = conn.prepareStatement(sqlPeriodo)) {
+      for (Long periodoId : periodoIds) {
+        stmtPeriodo.setLong(1, atividadeId);
+        stmtPeriodo.setLong(2, periodoId);
+        stmtPeriodo.addBatch();
+      }
+      stmtPeriodo.executeBatch();
+    }
+  }
+
+  public Atividade inserirAtividade(Atividade atividade, List<Long> periodoIds)
+      throws SQLException {
+    String sql =
+        "INSERT INTO atividade (titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+    conectar();
 
     try {
-      conectar();
-      statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+      connection.setAutoCommit(false);
 
-      statement.setString(1, atividade.getTitulo());
-      statement.setString(2, atividade.getTipo());
-      statement.setString(3, atividade.getDescricao());
-      statement.setDate(4, atividade.getDataInicio());
-      statement.setDate(5, atividade.getDataFim());
-      statement.setString(6, atividade.getSituacao());
-      statement.setLong(7, atividade.getCoordenadorId());
-      statement.executeUpdate();
+      try (PreparedStatement statement =
+          connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        statement.setString(1, atividade.getTitulo());
+        statement.setString(2, atividade.getTipo());
+        statement.setString(3, atividade.getDescricao());
+        statement.setDate(4, atividade.getDataInicio());
+        statement.setDate(5, atividade.getDataFim());
+        statement.setString(6, atividade.getSituacao());
+        statement.setObject(7, atividade.getCoordenadorId(), Types.BIGINT);
+        statement.executeUpdate();
 
-      try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
-        if (generatedKeys.next()) {
-          atividade.setId(generatedKeys.getLong(1));
+        try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
+          if (generatedKeys.next()) {
+            atividade.setId(generatedKeys.getLong(1));
+          }
         }
       }
 
+      inserirVinculosPeriodos(connection, atividade.getId(), periodoIds);
+
+      connection.commit();
       return atividade;
 
+    } catch (SQLException e) {
+      if (connection != null) {
+        try {
+          connection.rollback();
+        } catch (SQLException rollbackEx) {
+          e.addSuppressed(rollbackEx);
+        }
+      }
+      throw new SQLException("Erro transacional ao inserir atividade e períodos letivos", e);
     } finally {
-      if (statement != null) {
-        statement.close();
+      if (connection != null && !connection.isClosed()) {
+        connection.setAutoCommit(true);
+      }
+      desconectar();
+    }
+  }
+
+  public Atividade atualizarAtividade(Atividade atividade, List<Long> periodoIds)
+      throws SQLException {
+    String sqlUpdate =
+        "UPDATE atividade SET titulo = ?, tipo = ?, descricao = ?, data_inicio = ?, data_fim = ?, "
+            + "situacao = ?, coordenador_id = ? WHERE id = ?";
+    String sqlDeletePeriodos = "DELETE FROM atividade_periodo WHERE atividade_id = ?";
+
+    conectar();
+
+    try {
+      connection.setAutoCommit(false);
+
+      try (PreparedStatement statement = connection.prepareStatement(sqlUpdate)) {
+        statement.setString(1, atividade.getTitulo());
+        statement.setString(2, atividade.getTipo());
+        statement.setString(3, atividade.getDescricao());
+        statement.setDate(4, atividade.getDataInicio());
+        statement.setDate(5, atividade.getDataFim());
+        statement.setString(6, atividade.getSituacao());
+        statement.setObject(7, atividade.getCoordenadorId(), Types.BIGINT);
+        statement.setLong(8, atividade.getId());
+        statement.executeUpdate();
+      }
+
+      try (PreparedStatement stmtDelete = connection.prepareStatement(sqlDeletePeriodos)) {
+        stmtDelete.setLong(1, atividade.getId());
+        stmtDelete.executeUpdate();
+      }
+
+      inserirVinculosPeriodos(connection, atividade.getId(), periodoIds);
+
+      connection.commit();
+      return atividade;
+
+    } catch (SQLException e) {
+      if (connection != null) {
+        try {
+          connection.rollback();
+        } catch (SQLException rollbackEx) {
+          e.addSuppressed(rollbackEx);
+        }
+      }
+      throw new SQLException(
+          "Erro transacional ao atualizar atividade de ID " + atividade.getId(), e);
+    } finally {
+      if (connection != null && !connection.isClosed()) {
+        connection.setAutoCommit(true);
       }
       desconectar();
     }
@@ -101,10 +194,8 @@ public class AtividadeDAO {
     }
 
     if (periodoId != null && periodoId > 0) {
-      sql.append(" AND EXISTS (")
-         .append("SELECT 1 FROM atividade_periodo ap ")
-         .append("WHERE ap.atividade_id = a.id AND ap.periodo_id = ?")
-         .append(")");
+      sql.append(
+          " AND EXISTS (SELECT 1 FROM atividade_periodo ap WHERE ap.atividade_id = a.id AND ap.periodo_id = ?)");
       parametros.add(periodoId);
     }
 
@@ -133,9 +224,10 @@ public class AtividadeDAO {
     List<Atividade> atividades = new ArrayList<>();
     List<Object> parametros = new ArrayList<>();
 
-    StringBuilder sql = new StringBuilder(
-        "SELECT a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, a.situacao, a.coordenador_id "
-            + "FROM atividade a WHERE 1=1");
+    StringBuilder sql =
+        new StringBuilder(
+            "SELECT a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, a.situacao, a.coordenador_id "
+                + "FROM atividade a WHERE 1=1");
 
     if (busca != null && !busca.isBlank()) {
       sql.append(" AND a.titulo ILIKE ?");
@@ -153,14 +245,12 @@ public class AtividadeDAO {
     }
 
     if (periodoId != null && periodoId > 0) {
-      sql.append(" AND EXISTS (")
-         .append("SELECT 1 FROM atividade_periodo ap ")
-         .append("WHERE ap.atividade_id = a.id AND ap.periodo_id = ?")
-         .append(")");
+      sql.append(
+          " AND EXISTS (SELECT 1 FROM atividade_periodo ap WHERE ap.atividade_id = a.id AND ap.periodo_id = ?)");
       parametros.add(periodoId);
     }
 
-    sql.append(" ORDER BY a.titulo ASC, a.id ASC LIMIT ? OFFSET ?");
+    sql.append(" ORDER BY a.data_inicio DESC, a.id DESC LIMIT ? OFFSET ?");
     parametros.add(limite);
     parametros.add(offset);
 
@@ -183,70 +273,31 @@ public class AtividadeDAO {
     return atividades;
   }
 
-  public List<Atividade> listarTodosAtividades(int limite, int offset) throws SQLException {
+  public List<Atividade> listarTodosAtividades() throws SQLException {
     List<Atividade> atividades = new ArrayList<>();
-    String sql = "SELECT id, titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id "
-        + "FROM atividade ORDER BY titulo ASC, id ASC LIMIT ? OFFSET ?";
+    String sql =
+        "SELECT id, titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id "
+            + "FROM atividade ORDER BY titulo ASC";
 
     conectar();
 
-    try (PreparedStatement statement = connection.prepareStatement(sql)) {
-      statement.setInt(1, limite);
-      statement.setInt(2, offset);
-
-      try (ResultSet resultSet = statement.executeQuery()) {
-        while (resultSet.next()) {
-          atividades.add(mapearAtividade(resultSet));
-        }
+    try (PreparedStatement statement = connection.prepareStatement(sql);
+        ResultSet resultSet = statement.executeQuery()) {
+      while (resultSet.next()) {
+        atividades.add(mapearAtividade(resultSet));
       }
     } finally {
       desconectar();
     }
 
     return atividades;
-  }
-
-  public List<Atividade> listarAtividadesPorCoordenador(long coordenadorId) throws SQLException {
-    List<Atividade> atividades = new ArrayList<>();
-    String sql = "SELECT id, titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id "
-        + "FROM atividade WHERE coordenador_id = ? ORDER BY data_inicio DESC, titulo ASC";
-
-    conectar();
-
-    try (PreparedStatement statement = connection.prepareStatement(sql)) {
-      statement.setLong(1, coordenadorId);
-
-      try (ResultSet resultSet = statement.executeQuery()) {
-        while (resultSet.next()) {
-          atividades.add(mapearAtividade(resultSet));
-        }
-      }
-    } finally {
-      desconectar();
-    }
-
-    return atividades;
-  }
-
-  public boolean excluir(Atividade atividade) throws SQLException {
-    String sql = "DELETE FROM atividade WHERE id = ?";
-
-    conectar();
-
-    try (PreparedStatement statement = connection.prepareStatement(sql)) {
-      statement.setLong(1, atividade.getId());
-      return statement.executeUpdate() > 0;
-    } catch (SQLException e) {
-      throw new SQLException("Erro ao apagar a atividade de ID " + atividade.getId(), e);
-    } finally {
-      desconectar();
-    }
   }
 
   public Atividade buscarAtividadePorId(Long id) throws SQLException {
     Atividade atividade = null;
-    String sql = "SELECT id, titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id "
-        + "FROM atividade WHERE id = ?";
+    String sql =
+        "SELECT id, titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id "
+            + "FROM atividade WHERE id = ?";
 
     conectar();
 
@@ -265,48 +316,36 @@ public class AtividadeDAO {
     return atividade;
   }
 
-  public Atividade atualizarAtividade(Atividade atividade) throws SQLException {
-    String sql = "UPDATE atividade SET titulo = ?, tipo = ?, descricao = ?, "
-        + "data_inicio = ?, data_fim = ?, situacao = ?, coordenador_id = ? WHERE id = ?";
+  public boolean excluir(Atividade atividade) throws SQLException {
+    String sql = "DELETE FROM atividade WHERE id = ?";
 
-    try {
-      conectar();
-      try (PreparedStatement statement = connection.prepareStatement(sql)) {
-        statement.setString(1, atividade.getTitulo());
-        statement.setString(2, atividade.getTipo());
-        statement.setString(3, atividade.getDescricao());
-        statement.setDate(4, atividade.getDataInicio());
-        statement.setDate(5, atividade.getDataFim());
-        statement.setString(6, atividade.getSituacao());
-        statement.setLong(7, atividade.getCoordenadorId());
-        statement.setLong(8, atividade.getId());
+    conectar();
 
-        statement.executeUpdate();
-      }
-      return atividade;
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, atividade.getId());
+      return statement.executeUpdate() > 0;
     } catch (SQLException e) {
-      throw new SQLException("Erro ao atualizar a atividade de ID " + atividade.getId(), e);
+      throw new SQLException("Erro ao apagar a atividade de ID " + atividade.getId(), e);
     } finally {
       desconectar();
     }
   }
 
   public int contarTotal() throws SQLException {
-    int totalAtividades = 0;
+    int total = 0;
     String sql = "SELECT COUNT(*) FROM atividade";
 
     conectar();
 
-    try (PreparedStatement statement = connection.prepareStatement(sql)) {
-      try (ResultSet resultSet = statement.executeQuery()) {
-        if (resultSet.next()) {
-          totalAtividades = resultSet.getInt(1);
-        }
+    try (PreparedStatement statement = connection.prepareStatement(sql);
+        ResultSet resultSet = statement.executeQuery()) {
+      if (resultSet.next()) {
+        total = resultSet.getInt(1);
       }
     } finally {
       desconectar();
     }
 
-    return totalAtividades;
+    return total;
   }
 }
