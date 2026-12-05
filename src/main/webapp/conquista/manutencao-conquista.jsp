@@ -43,6 +43,7 @@
 									<th><fmt:message key="tabela.id" /></th>
 									<th><fmt:message key="tabela.titulo" /></th>
 									<th><fmt:message key="label.atividade" /></th>
+									<th><fmt:message key="label.data" /></th>
 									<th class="text-end"><fmt:message key="tabela.acoes" /></th>
 								</tr>
 							</thead>
@@ -57,6 +58,14 @@
 													<a href="${pageContext.request.contextPath}/atividade?acao=detalhar&id=${conquista.atividadeId}">
 														#${conquista.atividadeId}
 													</a>
+												</c:when>
+												<c:otherwise>-</c:otherwise>
+											</c:choose>
+										</td>
+										<td>
+											<c:choose>
+												<c:when test="${not empty conquista.data}">
+													<fmt:formatDate value="${conquista.data}" pattern="dd/MM/yyyy" />
 												</c:when>
 												<c:otherwise>-</c:otherwise>
 											</c:choose>

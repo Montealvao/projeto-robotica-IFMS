@@ -38,7 +38,7 @@
 							<fmt:message key="form.descricao.conquista.placeholder" var="placeholderDescricao" />
 
 							<div class="row g-3">
-								<div class="col-12">
+								<div class="col-md-8">
 									<label for="atividade" class="form-label">
 										<fmt:message key="label.atividade" /> *
 									</label>
@@ -50,6 +50,14 @@
 											</option>
 										</c:forEach>
 									</select>
+								</div>
+
+								<div class="col-md-4">
+									<label for="data" class="form-label">
+										<fmt:message key="label.data" />
+									</label>
+									<input type="date" class="form-control" id="data" name="data"
+										value="${conquista.data}" />
 								</div>
 
 								<div class="col-12">

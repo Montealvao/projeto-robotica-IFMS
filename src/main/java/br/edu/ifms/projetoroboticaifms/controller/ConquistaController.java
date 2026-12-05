@@ -1,6 +1,7 @@
 package br.edu.ifms.projetoroboticaifms.controller;
 
 import java.io.IOException;
+import java.sql.Date;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -139,18 +140,23 @@ public class ConquistaController extends HttpServlet {
 
   private void gravarConquista(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
-    String idStr = request.getParameter("id");
-    String titulo = request.getParameter("titulo");
-    String descricao = request.getParameter("descricao");
-    String atividadeIdStr = request.getParameter("atividadeId");
+	  String idStr = request.getParameter("id");
+	    String titulo = request.getParameter("titulo");
+	    String descricao = request.getParameter("descricao");
+	    String dataStr = request.getParameter("data");
+	    String atividadeIdStr = request.getParameter("atividadeId");
 
-    Conquista conquista = new Conquista();
-    conquista.setTitulo(titulo);
-    conquista.setDescricao(descricao);
+	    Conquista conquista = new Conquista();
+	    conquista.setTitulo(titulo);
+	    conquista.setDescricao(descricao);
 
-    if (atividadeIdStr != null && !atividadeIdStr.isBlank()) {
-      conquista.setAtividadeId(Long.parseLong(atividadeIdStr));
-    }
+	    if (dataStr != null && !dataStr.isBlank()) {
+	      conquista.setData(Date.valueOf(dataStr));
+	    }
+
+	    if (atividadeIdStr != null && !atividadeIdStr.isBlank()) {
+	      conquista.setAtividadeId(Long.parseLong(atividadeIdStr));
+	    }
 
     String chaveMensagem;
     String chaveRedirecionamento;
