@@ -3,6 +3,7 @@ package br.edu.ifms.projetoroboticaifms.controller;
 import java.io.IOException;
 import java.sql.Date;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.servlet.RequestDispatcher;
@@ -13,9 +14,13 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import br.edu.ifms.projetoroboticaifms.dao.AtividadeDAO;
+import br.edu.ifms.projetoroboticaifms.dao.ConquistaDAO;
 import br.edu.ifms.projetoroboticaifms.dao.CoordenadorDAO;
+import br.edu.ifms.projetoroboticaifms.dao.PeriodoLetivoDAO;
 import br.edu.ifms.projetoroboticaifms.model.Atividade;
+import br.edu.ifms.projetoroboticaifms.model.Conquista;
 import br.edu.ifms.projetoroboticaifms.model.Coordenador;
+import br.edu.ifms.projetoroboticaifms.model.PeriodoLetivo;
 
 @WebServlet("/atividade")
 public class AtividadeController extends HttpServlet {
@@ -23,11 +28,15 @@ public class AtividadeController extends HttpServlet {
 
   private AtividadeDAO atividadeDAO;
   private CoordenadorDAO coordenadorDAO;
+  private ConquistaDAO conquistaDAO;
+  private PeriodoLetivoDAO periodoLetivoDAO;
 
   @Override
   public void init() throws ServletException {
     atividadeDAO = new AtividadeDAO();
     coordenadorDAO = new CoordenadorDAO();
+    conquistaDAO = new ConquistaDAO();
+    periodoLetivoDAO = new PeriodoLetivoDAO();
   }
 
   @Override
@@ -91,7 +100,6 @@ public class AtividadeController extends HttpServlet {
   private void manutencaoAtividade(HttpServletRequest request, HttpServletResponse response)
       throws SQLException, ServletException, IOException {
 
-    // Carrega 10 por página e monta os links da paginação com acao=admin-atividade
     carregarPaginaAtividades(request, "admin-atividade", 10);
 
     String path = request.getServletPath() + "/manutencao-atividade.jsp";
@@ -102,8 +110,6 @@ public class AtividadeController extends HttpServlet {
   private void listarAtividades(HttpServletRequest request, HttpServletResponse response)
       throws SQLException, ServletException, IOException {
 
-	  System.out.println("CHEGUEI NO listarAtividades()");
-    // Carrega 6 por página e monta os links da paginação com acao=atividade
     carregarPaginaAtividades(request, "atividade", 6);
 
     String path = request.getServletPath() + "/index.jsp";
@@ -138,7 +144,7 @@ public class AtividadeController extends HttpServlet {
   private void criarAtividade(HttpServletRequest request, HttpServletResponse response)
       throws SQLException, ServletException, IOException {
 
-    carregarCoordenadores(request);
+    carregarDadosFormulario(request);
 
     RequestDispatcher dispatcher =
         request.getRequestDispatcher("/atividade/formulario-atividade.jsp");
@@ -146,7 +152,7 @@ public class AtividadeController extends HttpServlet {
   }
 
   private void gravarAtividade(HttpServletRequest request, HttpServletResponse response)
-      throws ServletException, IOException {
+      throws SQLException, ServletException, IOException {
     String idStr = request.getParameter("id");
     String titulo = request.getParameter("titulo");
     String tipo = request.getParameter("tipo");
@@ -155,6 +161,7 @@ public class AtividadeController extends HttpServlet {
     String dataFimStr = request.getParameter("dataFim");
     String situacao = request.getParameter("situacao");
     String coordenadorIdStr = request.getParameter("coordenadorId");
+    String[] periodoIdsParam = request.getParameterValues("periodoIds");
 
     Date dataInicio =
         (dataInicioStr != null && !dataInicioStr.isBlank()) ? Date.valueOf(dataInicioStr) : null;
@@ -165,15 +172,47 @@ public class AtividadeController extends HttpServlet {
             ? Long.parseLong(coordenadorIdStr)
             : 0L;
 
+    List<Long> periodoIds = new ArrayList<>();
+    if (periodoIdsParam != null) {
+      for (String pid : periodoIdsParam) {
+        if (pid != null && !pid.isBlank()) {
+          periodoIds.add(Long.parseLong(pid));
+        }
+      }
+    }
+
     Atividade atividade =
         new Atividade(titulo, tipo, descricao, dataInicio, dataFim, situacao, coordenadorId);
+
+    boolean isEdicao = idStr != null && !idStr.trim().isEmpty();
+    if (isEdicao) {
+      atividade.setId(Long.parseLong(idStr));
+    }
+
+    if (dataInicio != null && dataFim != null && dataFim.before(dataInicio)) {
+      request.setAttribute("erro", "atividade.msg.datas.invalidas");
+      request.setAttribute("atividade", atividade);
+      request.setAttribute("periodosSelecionados", periodoIds);
+      carregarDadosFormulario(request);
+      request.getRequestDispatcher("/atividade/formulario-atividade.jsp").forward(request, response);
+      return;
+    }
+
+    if (periodoIds.isEmpty()) {
+      request.setAttribute("erro", "atividade.msg.periodo.obrigatorio");
+      request.setAttribute("atividade", atividade);
+      request.setAttribute("periodosSelecionados", periodoIds);
+      carregarDadosFormulario(request);
+      request.getRequestDispatcher("/atividade/formulario-atividade.jsp").forward(request, response);
+      return;
+    }
 
     String chaveMensagem;
     String chaveRedirecionamento;
 
-    if (idStr == null || idStr.trim().isEmpty()) {
+    if (!isEdicao) {
       try {
-        Atividade atividadeGravada = atividadeDAO.inserirAtividade(atividade);
+        Atividade atividadeGravada = atividadeDAO.inserirAtividade(atividade, periodoIds);
         System.out.println("Atividade gravada com sucesso! ID: " + atividadeGravada.getId());
         chaveMensagem = "atividade.mensagem.cadastroSucesso";
         chaveRedirecionamento = "/atividade?acao=criar";
@@ -181,10 +220,8 @@ public class AtividadeController extends HttpServlet {
         throw new ServletException("Não foi possível gravar a atividade.", e);
       }
     } else {
-      long id = Long.parseLong(idStr);
-      atividade.setId(id);
       try {
-        atividadeDAO.atualizarAtividade(atividade);
+        atividadeDAO.atualizarAtividade(atividade, periodoIds);
         chaveMensagem = "atividade.msg.atualizado";
         chaveRedirecionamento = "/atividade?acao=admin-atividade";
       } catch (SQLException e) {
@@ -202,7 +239,8 @@ public class AtividadeController extends HttpServlet {
     Atividade atividade = atividadeDAO.buscarAtividadePorId(id);
 
     request.setAttribute("atividade", atividade);
-    carregarCoordenadores(request);
+    request.setAttribute("periodosSelecionados", periodoLetivoDAO.listarIdsPorAtividade(id));
+    carregarDadosFormulario(request);
 
     RequestDispatcher dispatcher =
         request.getRequestDispatcher("/atividade/formulario-atividade.jsp");
@@ -215,20 +253,32 @@ public class AtividadeController extends HttpServlet {
 
     Atividade atividade = atividadeDAO.buscarAtividadePorId(id);
     Coordenador coordenador = null;
-    if (atividade != null && atividade.getCoordenadorId() > 0) {
-      coordenador = coordenadorDAO.buscarCoordenadorPorId(atividade.getCoordenadorId());
+    List<Conquista> conquistas = new ArrayList<>();
+    List<PeriodoLetivo> periodos = new ArrayList<>();
+
+    if (atividade != null) {
+      if (atividade.getCoordenadorId() > 0) {
+        coordenador = coordenadorDAO.buscarCoordenadorPorId(atividade.getCoordenadorId());
+      }
+      conquistas = conquistaDAO.listarPorAtividade(id);
+      periodos = periodoLetivoDAO.listarPorAtividade(id);
     }
 
     request.setAttribute("atividade", atividade);
     request.setAttribute("coordenador", coordenador);
+    request.setAttribute("listaConquistas", conquistas);
+    request.setAttribute("listaPeriodos", periodos);
+
     RequestDispatcher dispatcher =
         request.getRequestDispatcher("/atividade/atividade-detalhe.jsp");
     dispatcher.forward(request, response);
   }
 
-  private void carregarCoordenadores(HttpServletRequest request) throws SQLException {
+  private void carregarDadosFormulario(HttpServletRequest request) throws SQLException {
     List<Coordenador> coordenadores = coordenadorDAO.listarTodosCoordenadores(100, 0);
+    List<PeriodoLetivo> periodos = periodoLetivoDAO.listarTodos();
     request.setAttribute("listaCoordenadores", coordenadores);
+    request.setAttribute("listaPeriodos", periodos);
   }
 
   private void carregarPaginaAtividades(
@@ -281,7 +331,6 @@ public class AtividadeController extends HttpServlet {
     List<Atividade> atividades =
         atividadeDAO.filtrarPaginado(busca, tipo, situacao, periodoId, itensPorPagina, offset);
 
-    // Monta a URL base preservando os filtros ativos para o <t:paginacao>
     StringBuilder urlPaginacao = new StringBuilder("/atividade?acao=").append(acaoAtual);
     if (busca != null && !busca.isEmpty()) {
       urlPaginacao
@@ -303,6 +352,7 @@ public class AtividadeController extends HttpServlet {
     }
 
     request.setAttribute("listaAtividades", atividades);
+    request.setAttribute("listaPeriodos", periodoLetivoDAO.listarTodos());
     request.setAttribute("busca", busca);
     request.setAttribute("tipo", tipo);
     request.setAttribute("situacao", situacao);
@@ -310,6 +360,5 @@ public class AtividadeController extends HttpServlet {
     request.setAttribute("paginaAtual", paginaAtual);
     request.setAttribute("totalPaginas", totalPaginas);
     request.setAttribute("urlPaginacao", urlPaginacao.toString());
-    System.out.println("Terminei carregarPaginaAtividades()" + atividades);
   }
 }

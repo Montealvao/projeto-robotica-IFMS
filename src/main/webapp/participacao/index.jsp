@@ -1,51 +1,92 @@
- <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 
-<t:layout titulo="index">
-    
-     <header class="page-head circuit-bg">
-    <div class="container">
-      <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#">Início</a></li><li class="breadcrumb-item active" aria-current="page">Participações</li></ol></nav>
-      <span class="sec-label">// Registros</span>
-      <h1>Participações</h1>
-      <p>Quem participou de cada atividade, com a função e a contribuição de cada pessoa.</p>
-    </div>
-  </header>
+<t:layout titulo="navbar.participacoes">
 
-  <section class="block">
-    <div class="container">
-      <div class="filter-bar mb-4">
-        <div class="row g-2 align-items-end">
-          <div class="col-md-5"><label for="filtro-ativ" class="form-label">Atividade</label><select class="form-select" id="filtro-ativ"><option>Todas</option><option>Negrótica — 2026</option><option>Estágio — 2026/2</option></select></div>
-          <div class="col-md-4"><label for="filtro-est" class="form-label">Estudante</label><select class="form-select" id="filtro-est"><option>Todos</option><option>Nome do estudante</option></select></div>
-          <div class="col-md-3 d-grid"><button type="button" class="btn btn-neon"><i class="fa-solid fa-magnifying-glass me-1"></i>Filtrar</button></div>
-        </div>
-      </div>
-      <div class="d-flex justify-content-end mb-3"><a href="#" class="btn btn-outline-neon btn-sm"><i class="fa-solid fa-link me-1"></i>Nova participação</a></div>
-      <div class="table-wrap table-responsive">
-        <table class="table table-tech table-hover">
-          <thead><tr><th>Estudante</th><th>Atividade</th><th>Função</th><th>Contribuição</th><th>Períodos</th></tr></thead>
-          <tbody>
-            <tr><td><a href="#">Nome do estudante</a></td><td><a href="#">Negrótica — 2026</a></td><td>Função exercida</td><td>Descrição da contribuição.</td><td>2026/1 · 2026/2</td></tr>
-            <tr><td><a href="#">Nome do estudante</a></td><td><a href="#">Negrótica — 2026</a></td><td>Função exercida</td><td>Descrição da contribuição.</td><td>2026/1 · 2026/2</td></tr>
-            <tr><td><a href="#">Nome do estudante</a></td><td><a href="#">Negrótica — 2026</a></td><td>Função exercida</td><td>Descrição da contribuição.</td><td>2026/1 · 2026/2</td></tr>
-            <tr><td><a href="#">Nome do estudante</a></td><td><a href="#">Negrótica — 2026</a></td><td>Função exercida</td><td>Descrição da contribuição.</td><td>2026/1 · 2026/2</td></tr>
-            <tr><td><a href="#">Nome do estudante</a></td><td><a href="#">Negrótica — 2026</a></td><td>Função exercida</td><td>Descrição da contribuição.</td><td>2026/1 · 2026/2</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <nav class="mt-4" aria-label="Paginação">
-        <ul class="pagination justify-content-center mb-0">
-          <li class="page-item disabled"><a class="page-link" href="#">Anterior</a></li>
-          <li class="page-item active"><a class="page-link" href="#">1</a></li>
-          <li class="page-item"><a class="page-link" href="#">2</a></li>
-          <li class="page-item"><a class="page-link" href="#">3</a></li>
-          <li class="page-item"><a class="page-link" href="#">Próxima</a></li>
-        </ul>
-      </nav>
+	<t:header secaoKey="label.equipe" paiKey="navbar.participacoes"
+		paiUrl="/participacao?acao=participacao"
+		atualKey="navbar.participacoes">
+		<h1>
+			<fmt:message key="navbar.participacoes" />
+		</h1>
+		<p>
+			<fmt:message key="page.participacoes.desc" />
+		</p>
+	</t:header>
 
-    </div>
-  </section>
-  
+	<section class="block">
+		<div class="container">
+
+			<t:filtro actionUrl="/participacao" acao="participacao"
+				placeholderKey="filtro.buscar.participacao.placeholder"
+				valorBusca="${busca}"
+				periodos="${listaPeriodos}" periodoSelecionado="${periodoId}" />
+
+			<c:choose>
+				<c:when test="${not empty listaParticipacoes}">
+					<div class="row g-4">
+						<c:forEach var="p" items="${listaParticipacoes}">
+							<div class="col-md-6 col-lg-4">
+								<div class="tcard h-100 d-flex flex-column justify-content-between">
+									<div>
+										<div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+											<span class="badge badge-type px-2 py-1">
+												<c:choose>
+													<c:when test="${p.atividadeTipo eq 'Projeto'}"><fmt:message key="badge.projeto" /></c:when>
+													<c:when test="${p.atividadeTipo eq 'Estágio'}"><fmt:message key="badge.estagio" /></c:when>
+													<c:when test="${p.atividadeTipo eq 'Tarefa'}"><fmt:message key="opcao.tarefa" /></c:when>
+													<c:when test="${p.atividadeTipo eq 'Oficina'}"><fmt:message key="opcao.oficina" /></c:when>
+													<c:when test="${p.atividadeTipo eq 'Palestra'}"><fmt:message key="opcao.palestra" /></c:when>
+													<c:when test="${p.atividadeTipo eq 'Evento'}"><fmt:message key="opcao.evento" /></c:when>
+													<c:when test="${p.atividadeTipo eq 'Competição'}"><fmt:message key="badge.competicao" /></c:when>
+													<c:when test="${p.atividadeTipo eq 'Visita'}"><fmt:message key="opcao.visita" /></c:when>
+													<c:otherwise><c:out value="${p.atividadeTipo}" /></c:otherwise>
+												</c:choose>
+											</span>
+
+											<c:if test="${not empty p.funcao}">
+												<span class="badge badge-status px-2 py-1">
+													<c:out value="${p.funcao}" />
+												</span>
+											</c:if>
+										</div>
+
+										<h3 class="h5 mb-1">
+											<a href="${pageContext.request.contextPath}/estudante?acao=detalhar&id=${p.estudanteId}">
+												<c:out value="${p.estudanteNome}" />
+											</a>
+										</h3>
+
+										<p class="small mb-3">
+											<i class="fa-solid fa-microchip me-1"></i>
+											<a href="${pageContext.request.contextPath}/atividade?acao=detalhar&id=${p.atividadeId}">
+												<c:out value="${p.atividadeTitulo}" />
+											</a>
+										</p>
+
+										<c:if test="${not empty p.descricaoContribuicao}">
+											<p class="text-muted-2 mb-0">
+												<c:out value="${p.descricaoContribuicao}" />
+											</p>
+										</c:if>
+									</div>
+								</div>
+							</div>
+						</c:forEach>
+					</div>
+				</c:when>
+				<c:otherwise>
+					<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
+				</c:otherwise>
+			</c:choose>
+
+			<t:paginacao urlBase="${urlPaginacao}"
+				paginaAtual="${paginaAtual}" totalPaginas="${totalPaginas}" />
+
+		</div>
+	</section>
+
 </t:layout>

@@ -77,6 +77,9 @@ public class EstudanteController extends HttpServlet {
         case "detalhar":
         	detalharEstudante(request, response);
         	break;
+        default:
+            response.sendRedirect(homeUrl);
+            break;
       }
     } catch (Exception ex) {
       throw new ServletException(ex);

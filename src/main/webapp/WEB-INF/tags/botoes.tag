@@ -5,7 +5,7 @@
 
 <div class="d-flex gap-2 mt-4">
 	<button type="submit" class="btn btn-neon">
-		<i class="fa-solid fa-check me-1"></i>
+		<i class="fa-solid fa-floppy-disk me-2"></i>
 		<fmt:message key="geral.salvar" />
 	</button>
 	<a href="${pageContext.request.contextPath}${urlCancelar}"

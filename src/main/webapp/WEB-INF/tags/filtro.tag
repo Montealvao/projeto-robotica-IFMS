@@ -100,7 +100,8 @@
 		</c:if>
 
 		<c:if test="${not empty periodos}">
-			<div class="${(exibirTipo and exibirSituacao) ? 'col-md-2' : 'col-md-3'}">
+			<c:set var="colPeriodo" value="${(exibirTipo and exibirSituacao) ? 'col-md-2' : 'col-md-3'}" />
+			<div class="${colPeriodo}">
 				<label for="filtro-per" class="form-label">
 					<fmt:message key="filtro.periodo" />
 				</label>
@@ -108,7 +109,7 @@
 					<option value=""><fmt:message key="opcao.todos" /></option>
 					<c:forEach var="periodo" items="${periodos}">
 						<option value="${periodo.id}" ${periodoSelecionado eq periodo.id ? 'selected' : ''}>
-							<c:out value="${periodo.nome}" />
+							<c:out value="${periodo.descricao}" />
 						</option>
 					</c:forEach>
 				</select>

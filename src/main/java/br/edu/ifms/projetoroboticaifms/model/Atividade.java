@@ -87,7 +87,7 @@ public class Atividade {
 		return this.dataInicio;
 	}
 	
-	public Date setDataIncio(Date dataInicio) {
+	public Date setDataInicio(Date dataInicio) {
 		return this.dataInicio = dataInicio;
 	}
 	
