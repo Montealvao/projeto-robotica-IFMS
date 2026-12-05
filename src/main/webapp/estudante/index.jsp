@@ -26,50 +26,53 @@
 					periodoSelecionado="${periodoId}" />
 
 				<jsp:include page="/WEB-INF/includes/mensagens.jsp" />
-				
-				<jsp:include page="/WEB-INF/includes/lista-vazia.jsp">
-					<jsp:param name="vazio" value="${empty listaEstudantes}" />
-				</jsp:include>
 
-				<c:if test="${not empty listaEstudantes}">
-					<c:forEach var="estudante" items="${listaEstudantes}">
-						<div class="col-md-6 col-lg-4">
-							<div class="tcard d-flex gap-3">
-								<c:choose>
-									<c:when test="${not empty estudante.foto}">
-										<img
-											src="${pageContext.request.contextPath}/${estudante.foto}"
-											alt="<c:out value='${estudante.nome}'/>"
-											class="rounded-circle object-fit-cover border border-secondary"
-											style="width: 50px; height: 50px;">
-									</c:when>
-									<c:otherwise>
-										<div class="avatar flex-shrink-0">
-											<i class="fa-solid fa-user"></i>
+				<c:choose>
+					<c:when test="${not empty listaEstudantes}">
+						<c:forEach var="estudante" items="${listaEstudantes}">
+							<div class="col-md-6 col-lg-4">
+								<div class="tcard d-flex gap-3">
+									<c:choose>
+										<c:when test="${not empty estudante.foto}">
+											<img
+												src="${pageContext.request.contextPath}/${estudante.foto}"
+												alt="<c:out value='${estudante.nome}'/>"
+												class="rounded-circle object-fit-cover border border-secondary"
+												style="width: 50px; height: 50px;">
+										</c:when>
+										<c:otherwise>
+											<div class="avatar flex-shrink-0">
+												<i class="fa-solid fa-user"></i>
+											</div>
+										</c:otherwise>
+									</c:choose>
+
+									<div>
+										<h4 class="clamp-3">
+											<c:out value="${estudante.nome}" />
+										</h4>
+										<p class="clamp-3">
+											<c:out value="${estudante.minibio}" />
+										</p>
+										<div class="mt-2">
+											<span class="badge badge-type px-2 py-1">3 <fmt:message
+													key="label.atividades.min" /></span>
 										</div>
-									</c:otherwise>
-								</c:choose>
-
-								<div>
-									<h4 class="clamp-3">
-										<c:out value="${estudante.nome }"></c:out>
-									</h4>
-									<p class="clamp-3">
-										<c:out value="${estudante.minibio }"></c:out>
-									</p>
-									<div class="mt-2">
-										<span class="badge badge-type px-2 py-1">3 <fmt:message
-												key="label.atividades.min" /></span>
+										<a
+											href="${pageContext.request.contextPath}/estudante?acao=detalhar&id=${estudante.id}"
+											class="small d-inline-block mt-2"><fmt:message
+												key="btn.ver.perfil" /></a>
 									</div>
-									<a
-										href="${pageContext.request.contextPath}/estudante?acao=detalhar&id=${estudante.id}"
-										class="small d-inline-block mt-2"><fmt:message
-											key="btn.ver.perfil" /></a>
 								</div>
 							</div>
+						</c:forEach>
+					</c:when>
+					<c:otherwise>
+						<div class="col-12">
+							<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
 						</div>
-					</c:forEach>
-				</c:if>
+					</c:otherwise>
+				</c:choose>
 
 			</div>
 

@@ -5,10 +5,10 @@
 <nav class="navbar navbar-expand-lg sticky-top navbar-dark">
 
 	<div class="container">
-		<a class="navbar-brand" href="#"> <i
-			class="fa-solid fa-microchip dot me-1"></i> <fmt:message
-				key="navbar.brand.robotica" /><span class="dot">.</span>IFMS <small
-			class="text-muted-2 fw-normal">CG</small>
+		<a class="navbar-brand" href="${pageContext.request.contextPath}/">
+			<i class="fa-solid fa-microchip dot me-1"></i>
+			<fmt:message key="navbar.brand.robotica" /><span class="dot">.</span>IFMS
+			<small class="text-muted-2 fw-normal">CG</small>
 		</a>
 
 		<button class="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -31,13 +31,11 @@
 				<li class="nav-item"><a class="nav-link"
 					href="${pageContext.request.contextPath}/coordenador?acao=coordenador"><fmt:message
 							key="navbar.coordenacao" /></a></li>
-							
-							<li class="nav-item"><a class="nav-link"
+				<li class="nav-item"><a class="nav-link"
 					href="${pageContext.request.contextPath}/conquista?acao=conquista"><fmt:message
 							key="navbar.conquistas" /></a></li>
-							
 				<li class="nav-item"><a class="nav-link"
-					href="${pageContext.request.contextPath}/participacao/index.jsp"><fmt:message
+					href="${pageContext.request.contextPath}/participacao?acao=participacao"><fmt:message
 							key="navbar.participacoes" /></a></li>
 				<li class="nav-item"><a class="nav-link"
 					href="${pageContext.request.contextPath}/publico/sobre.jsp"><fmt:message
@@ -69,13 +67,19 @@
 							<fmt:message key="navbar.nova.atividade" />
 						</a></li>
 						<li><a class="dropdown-item"
-							href="${pageContext.request.contextPath}/atividade?acao=criar">
+							href="${pageContext.request.contextPath}/conquista?acao=criar">
 								<i class="fa-solid fa-trophy me-2"></i>
 							<fmt:message key="navbar.nova.conquista" />
 						</a></li>
-						<li><a class="dropdown-item" href="#"> <i
-								class="fa-solid fa-link me-2"></i>
+						<li><a class="dropdown-item"
+							href="${pageContext.request.contextPath}/participacao?acao=criar">
+								<i class="fa-solid fa-link me-2"></i>
 							<fmt:message key="navbar.associar.participacao" />
+						</a></li>
+						<li><a class="dropdown-item"
+							href="${pageContext.request.contextPath}/periodo?acao=criar">
+								<i class="fa-solid fa-calendar-plus me-2"></i>
+							<fmt:message key="navbar.novo.periodo" />
 						</a></li>
 						<li><hr class="dropdown-divider"></li>
 						<li><a class="dropdown-item"
@@ -93,8 +97,21 @@
 								<i class="fa-solid fa-table-list me-2"></i>
 							<fmt:message key="navbar.manutencao.coordenadores" />
 						</a></li>
-						<li><a class="dropdown-item" href="${pageContext.request.contextPath}/conquistas?acao=admin-conquista"><i
-								class="fa-solid fa-table-list me-2"></i><fmt:message key="navbar.manutencao.conquistas" /></a></li>
+						<li><a class="dropdown-item"
+							href="${pageContext.request.contextPath}/conquista?acao=admin-conquista">
+								<i class="fa-solid fa-table-list me-2"></i>
+							<fmt:message key="navbar.manutencao.conquistas" />
+						</a></li>
+						<li><a class="dropdown-item"
+							href="${pageContext.request.contextPath}/participacao?acao=admin-participacao">
+								<i class="fa-solid fa-table-list me-2"></i>
+							<fmt:message key="navbar.manutencao.participacoes" />
+						</a></li>
+						<li><a class="dropdown-item"
+							href="${pageContext.request.contextPath}/periodo?acao=admin-periodo">
+								<i class="fa-solid fa-table-list me-2"></i>
+							<fmt:message key="navbar.manutencao.periodos" />
+						</a></li>
 					</ul></li>
 
 				<li class="nav-item dropdown ms-lg-2"><a

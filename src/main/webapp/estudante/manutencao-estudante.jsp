@@ -46,6 +46,7 @@
 							<th class="text-end"><fmt:message key="tabela.acoes" /></th>
 						</tr>
 					</thead>
+					
 					<tbody>
 						<c:choose>
 							<c:when test="${not empty listaEstudantes}">
