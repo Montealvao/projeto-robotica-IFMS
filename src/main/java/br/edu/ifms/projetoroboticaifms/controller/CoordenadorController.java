@@ -77,6 +77,9 @@ public class CoordenadorController extends HttpServlet {
         case "detalhar":
         	detalharCoordenador(request, response);
         	break;
+        default:
+            response.sendRedirect(homeUrl);
+            break;
       }
     } catch (Exception ex) {
       throw new ServletException(ex);

@@ -79,6 +79,9 @@ public class ConquistaController extends HttpServlet {
         case "detalhar":
           detalharConquista(request, response);
           break;
+        default:
+            response.sendRedirect(homeUrl);
+            break;
       }
     } catch (Exception ex) {
       throw new ServletException(ex);

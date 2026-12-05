@@ -5,12 +5,13 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 
 <c:set var="tituloPaginaKey"
-	value="${not empty atividade ? 'atividade.titulo.editar' : 'atividade.titulo.criar'}" />
+	value="${not empty atividade and not empty atividade.id ? 'atividade.titulo.editar' : 'navbar.nova.atividade'}" />
 
 <t:layout titulo="${tituloPaginaKey}">
 
-	<t:header secaoKey="breadcrumb.gerenciar" paiKey="breadcrumb.gerenciar"
-		paiUrl="#" atualKey="${tituloPaginaKey}">
+	<t:header secaoKey="breadcrumb.gerenciar"
+		paiKey="breadcrumb.gerenciar" paiUrl="#"
+		atualKey="${tituloPaginaKey}">
 		<h1>
 			<fmt:message key="${tituloPaginaKey}" />
 		</h1>
@@ -27,116 +28,95 @@
 			<div class="row g-4">
 				<div class="col-lg-8">
 					<div class="form-panel">
-						<form action="${pageContext.request.contextPath}/atividade"
-							method="post">
+						<form action="${pageContext.request.contextPath}/atividade" method="post">
 							<input type="hidden" name="acao" value="salvar" />
-							<c:if test="${not empty atividade}">
+							<c:if test="${not empty atividade and not empty atividade.id}">
 								<input type="hidden" name="id" value="${atividade.id}" />
 							</c:if>
 
-							<fmt:message key="form.titulo.atividade.placeholder"
-								var="placeholderTitulo" />
-							<fmt:message key="form.descricao.placeholder"
-								var="placeholderDescricao" />
-
 							<div class="row g-3">
-								<div class="col-md-8">
-									<label for="titulo" class="form-label"> <fmt:message
-											key="form.titulo" /> *
-									</label> <input type="text" class="form-control" id="titulo"
-										name="titulo" placeholder="${placeholderTitulo}"
+								<div class="col-12">
+									<label for="titulo" class="form-label">
+										<fmt:message key="form.titulo" /> *
+									</label>
+									<fmt:message key="form.titulo.atividade.placeholder" var="placeholderTitulo" />
+									<input type="text" class="form-control" id="titulo" name="titulo"
+										placeholder="${placeholderTitulo}"
 										value="<c:out value='${atividade.titulo}' />" required />
 								</div>
 
-								<div class="col-md-4">
-									<label for="tipo" class="form-label"> <fmt:message
-											key="info.tipo" /> *
-									</label> <select class="form-select" id="tipo" name="tipo" required>
+								<div class="col-md-6">
+									<label for="tipo" class="form-label">
+										<fmt:message key="info.tipo" /> *
+									</label>
+									<select class="form-select" id="tipo" name="tipo" required>
 										<option value=""><fmt:message key="form.selecione" /></option>
-										<option value="Projeto"
-											${atividade.tipo eq 'Projeto' ? 'selected' : ''}>
+										<option value="Projeto" ${atividade.tipo eq 'Projeto' ? 'selected' : ''}>
 											<fmt:message key="badge.projeto" />
 										</option>
-										<option value="Estágio"
-											${atividade.tipo eq 'Estágio' ? 'selected' : ''}>
+										<option value="Estágio" ${atividade.tipo eq 'Estágio' ? 'selected' : ''}>
 											<fmt:message key="badge.estagio" />
 										</option>
-										<option value="Tarefa"
-											${atividade.tipo eq 'Tarefa' ? 'selected' : ''}>
+										<option value="Tarefa" ${atividade.tipo eq 'Tarefa' ? 'selected' : ''}>
 											<fmt:message key="opcao.tarefa" />
 										</option>
-										<option value="Oficina"
-											${atividade.tipo eq 'Oficina' ? 'selected' : ''}>
+										<option value="Oficina" ${atividade.tipo eq 'Oficina' ? 'selected' : ''}>
 											<fmt:message key="opcao.oficina" />
 										</option>
-										<option value="Palestra"
-											${atividade.tipo eq 'Palestra' ? 'selected' : ''}>
+										<option value="Palestra" ${atividade.tipo eq 'Palestra' ? 'selected' : ''}>
 											<fmt:message key="opcao.palestra" />
 										</option>
-										<option value="Evento"
-											${atividade.tipo eq 'Evento' ? 'selected' : ''}>
+										<option value="Evento" ${atividade.tipo eq 'Evento' ? 'selected' : ''}>
 											<fmt:message key="opcao.evento" />
 										</option>
-										<option value="Competição"
-											${atividade.tipo eq 'Competição' ? 'selected' : ''}>
+										<option value="Competição" ${atividade.tipo eq 'Competição' ? 'selected' : ''}>
 											<fmt:message key="badge.competicao" />
 										</option>
-										<option value="Visita"
-											${atividade.tipo eq 'Visita' ? 'selected' : ''}>
+										<option value="Visita" ${atividade.tipo eq 'Visita' ? 'selected' : ''}>
 											<fmt:message key="opcao.visita" />
 										</option>
 									</select>
 								</div>
 
-								<div class="col-12">
-									<label for="descricao" class="form-label"> <fmt:message
-											key="label.descricao" />
+								<div class="col-md-6">
+									<label for="situacao" class="form-label">
+										<fmt:message key="info.situacao" /> *
 									</label>
-									<textarea class="form-control" id="descricao" name="descricao"
-										rows="4" placeholder="${placeholderDescricao}"><c:out
-											value="${atividade.descricao}" /></textarea>
-								</div>
-
-								<div class="col-md-4">
-									<label for="inicio" class="form-label"> <fmt:message
-											key="info.inicio" />
-									</label> <input type="date" class="form-control" id="inicio"
-										name="dataInicio" value="${atividade.dataInicio}" />
-								</div>
-
-								<div class="col-md-4">
-									<label for="fim" class="form-label"> <fmt:message
-											key="info.termino" />
-									</label> <input type="date" class="form-control" id="fim"
-										name="dataFim" value="${atividade.dataFim}" />
-								</div>
-
-								<div class="col-md-4">
-									<label for="situacao" class="form-label"> <fmt:message
-											key="info.situacao" /> *
-									</label> <select class="form-select" id="situacao" name="situacao"
-										required>
+									<select class="form-select" id="situacao" name="situacao" required>
 										<option value=""><fmt:message key="form.selecione" /></option>
-										<option value="Planejada"
-											${atividade.situacao eq 'Planejada' ? 'selected' : ''}>
+										<option value="Planejada" ${atividade.situacao eq 'Planejada' ? 'selected' : ''}>
 											<fmt:message key="opcao.planejada" />
 										</option>
-										<option value="Em andamento"
-											${atividade.situacao eq 'Em andamento' ? 'selected' : ''}>
+										<option value="Em andamento" ${atividade.situacao eq 'Em andamento' ? 'selected' : ''}>
 											<fmt:message key="badge.andamento" />
 										</option>
-										<option value="Concluída"
-											${atividade.situacao eq 'Concluída' ? 'selected' : ''}>
+										<option value="Concluída" ${atividade.situacao eq 'Concluída' ? 'selected' : ''}>
 											<fmt:message key="badge.concluida" />
 										</option>
 									</select>
 								</div>
 
+								<div class="col-md-6">
+									<label for="dataInicio" class="form-label">
+										<fmt:message key="atividade.coluna.data_inicio" /> *
+									</label>
+									<input type="date" class="form-control" id="dataInicio"
+										name="dataInicio" value="${atividade.dataInicio}" required />
+								</div>
+
+								<div class="col-md-6">
+									<label for="dataFim" class="form-label">
+										<fmt:message key="atividade.coluna.data_fim" />
+									</label>
+									<input type="date" class="form-control" id="dataFim"
+										name="dataFim" value="${atividade.dataFim}" />
+								</div>
+
 								<div class="col-12">
-									<label for="coordenador" class="form-label"> <fmt:message
-											key="info.coordenador" /> *
-									</label> <select class="form-select" id="coordenador"
-										name="coordenadorId" required>
+									<label for="coordenadorId" class="form-label">
+										<fmt:message key="info.coordenador" /> *
+									</label>
+									<select class="form-select" id="coordenadorId" name="coordenadorId" required>
 										<option value=""><fmt:message key="form.selecione" /></option>
 										<c:forEach var="coord" items="${listaCoordenadores}">
 											<option value="${coord.id}"
@@ -148,8 +128,8 @@
 								</div>
 
 								<div class="col-12">
-									<label class="form-label d-block"> <fmt:message
-											key="filtro.periodo" /> *
+									<label class="form-label d-block">
+										<fmt:message key="form.periodos.letivos" /> *
 									</label>
 									<div class="d-flex flex-wrap gap-3">
 										<c:forEach var="periodo" items="${listaPeriodos}">
@@ -164,10 +144,31 @@
 											</div>
 										</c:forEach>
 									</div>
+									<div class="form-text text-muted-2">
+										<fmt:message key="form.periodos.ajuda" />
+									</div>
+								</div>
+
+								<div class="col-12">
+									<label for="descricao" class="form-label">
+										<fmt:message key="label.descricao" /> *
+									</label>
+									<fmt:message key="form.descricao.placeholder" var="placeholderDescricao" />
+									<textarea class="form-control" id="descricao" name="descricao"
+										rows="4" placeholder="${placeholderDescricao}" required><c:out value="${atividade.descricao}" /></textarea>
 								</div>
 							</div>
 
-							<t:botoes urlCancelar="/atividade?acao=admin-atividade"></t:botoes>
+							<div class="d-flex gap-2 mt-4">
+								<button type="submit" class="btn btn-neon px-4">
+									<i class="fa-solid fa-floppy-disk me-2"></i>
+									<fmt:message key="geral.salvar" />
+								</button>
+								<a href="${pageContext.request.contextPath}/atividade?acao=admin-atividade"
+									class="btn btn-ghost px-4">
+									<fmt:message key="geral.cancelar" />
+								</a>
+							</div>
 						</form>
 					</div>
 				</div>
