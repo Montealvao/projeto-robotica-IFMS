@@ -102,13 +102,15 @@ public class CoordenadorDAO {
 	    return totalCoordenadores;
 	}
 
-	public List<Coordenador> filtrarPaginado(String busca, Long periodoId, int limite, int offset)
+  public List<Coordenador> filtrarPaginado(String busca, Long periodoId, int limite, int offset)
 	        throws SQLException {
 	    List<Coordenador> coordenadores = new ArrayList<>();
 	    List<Object> parametros = new ArrayList<>();
 
 	    StringBuilder sql = new StringBuilder(
-	        "SELECT e.id, e.nome, e.minibio, e.foto FROM coordenador e WHERE 1=1");
+	        "SELECT e.id, e.nome, e.minibio, e.foto, "
+	            + "(SELECT COUNT(*) FROM atividade a WHERE a.coordenador_id = e.id) AS total_atividades "
+	            + "FROM coordenador e WHERE 1=1");
 
 	    if (busca != null && !busca.isBlank()) {
 	        sql.append(" AND e.nome ILIKE ?");
@@ -117,9 +119,9 @@ public class CoordenadorDAO {
 
 	    if (periodoId != null && periodoId > 0) {
 	        sql.append(" AND EXISTS (")
-	           .append("SELECT 1 FROM participacao p ")
-	           .append("INNER JOIN atividade_periodo ap ON ap.atividade_id = p.atividade_id ")
-	           .append("WHERE p.coordenador_id = e.id AND ap.periodo_id = ?")
+	           .append("SELECT 1 FROM atividade a ")
+	           .append("INNER JOIN atividade_periodo ap ON ap.atividade_id = a.id ")
+	           .append("WHERE a.coordenador_id = e.id AND ap.periodo_id = ?")
 	           .append(")");
 	        parametros.add(periodoId);
 	    }
@@ -142,6 +144,7 @@ public class CoordenadorDAO {
 	                coordenador.setNome(resultSet.getString("nome"));
 	                coordenador.setMinibio(resultSet.getString("minibio"));
 	                coordenador.setFoto(resultSet.getString("foto"));
+	                coordenador.setTotalAtividades(resultSet.getInt("total_atividades"));
 
 	                coordenadores.add(coordenador);
 	            }
