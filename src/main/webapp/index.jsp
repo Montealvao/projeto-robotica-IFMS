@@ -3,6 +3,9 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags"%>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 
+<c:if test="${empty homeCarregada}">
+	<c:redirect url="/home" />
+</c:if>
 
 <t:layout titulo="index">
 
@@ -76,7 +79,7 @@
 					</a>
 				</div>
 				<div class="col-md-6 col-lg-3">
-					<a href="${pageContext.request.contextPath}/estudante/index.jsp"
+					<a href="${pageContext.request.contextPath}/estudante?acao=estudante"
 						class="d-block h-100">
 						<div class="tcard">
 							<div class="ico">

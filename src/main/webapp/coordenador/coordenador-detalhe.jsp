@@ -47,50 +47,84 @@
 				</div>
 
 				<div class="col-lg-8">
-					<span class="sec-label"><fmt:message
-							key="sec.trajetoria.label" /></span>
+					<span class="sec-label"><fmt:message key="sec.trajetoria.label" /></span>
 					<h2 class="sec-title">
 						<fmt:message key="titulo.atividades.coordenou" />
 					</h2>
 
-					<div class="table-wrap mt-4 table-responsive">
-						<table class="table table-tech table-hover">
-							<thead>
-								<tr>
-									<th><fmt:message key="label.atividade" /></th>
-									<th><fmt:message key="tabela.tipo" /></th>
-									<th><fmt:message key="tabela.situacao" /></th>
-									<th><fmt:message key="tabela.periodos" /></th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td><a href="#">Negrótica — 2026</a></td>
-									<td><span class="badge badge-type px-2 py-1">Projeto</span></td>
-									<td>Em andamento</td>
-									<td>2026/1 · 2026/2</td>
-								</tr>
-								<tr>
-									<td><a href="#">Estágio — 2026/2</a></td>
-									<td><span class="badge badge-type px-2 py-1">Estágio</span></td>
-									<td>Em andamento</td>
-									<td>2026/2</td>
-								</tr>
-								<tr>
-									<td><a href="#">Negrótica — 2025</a></td>
-									<td><span class="badge badge-type px-2 py-1">Projeto</span></td>
-									<td>Concluída</td>
-									<td>2025/1 · 2025/2</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
+					<c:choose>
+						<c:when test="${not empty listaAtividades}">
+							<div class="table-wrap mt-4 table-responsive">
+								<table class="table table-tech table-hover">
+									<thead>
+										<tr>
+											<th><fmt:message key="label.atividade" /></th>
+											<th><fmt:message key="tabela.tipo" /></th>
+											<th><fmt:message key="tabela.situacao" /></th>
+											<th><fmt:message key="tabela.periodos" /></th>
+										</tr>
+									</thead>
+									<tbody>
+										<c:forEach var="ativ" items="${listaAtividades}">
+											<tr>
+												<td>
+													<a href="${pageContext.request.contextPath}/atividade?acao=detalhar&id=${ativ.id}">
+														<c:out value="${ativ.titulo}" />
+													</a>
+												</td>
+												<td>
+													<span class="badge badge-type px-2 py-1">
+														<c:choose>
+															<c:when test="${ativ.tipo eq 'Projeto'}"><fmt:message key="badge.projeto" /></c:when>
+															<c:when test="${ativ.tipo eq 'Estágio'}"><fmt:message key="badge.estagio" /></c:when>
+															<c:when test="${ativ.tipo eq 'Tarefa'}"><fmt:message key="opcao.tarefa" /></c:when>
+															<c:when test="${ativ.tipo eq 'Oficina'}"><fmt:message key="opcao.oficina" /></c:when>
+															<c:when test="${ativ.tipo eq 'Palestra'}"><fmt:message key="opcao.palestra" /></c:when>
+															<c:when test="${ativ.tipo eq 'Evento'}"><fmt:message key="opcao.evento" /></c:when>
+															<c:when test="${ativ.tipo eq 'Competição'}"><fmt:message key="badge.competicao" /></c:when>
+															<c:when test="${ativ.tipo eq 'Visita'}"><fmt:message key="opcao.visita" /></c:when>
+															<c:otherwise><c:out value="${ativ.tipo}" /></c:otherwise>
+														</c:choose>
+													</span>
+												</td>
+												<td>
+													<c:choose>
+														<c:when test="${ativ.situacao eq 'Concluída'}">
+															<fmt:message key="badge.concluida" />
+														</c:when>
+														<c:when test="${ativ.situacao eq 'Em andamento'}">
+															<fmt:message key="badge.andamento" />
+														</c:when>
+														<c:otherwise>
+															<fmt:message key="opcao.planejada" />
+														</c:otherwise>
+													</c:choose>
+												</td>
+												<td>
+													<c:choose>
+														<c:when test="${not empty ativ.periodosDescricao}">
+															<c:out value="${ativ.periodosDescricao}" />
+														</c:when>
+														<c:otherwise>—</c:otherwise>
+													</c:choose>
+												</td>
+											</tr>
+										</c:forEach>
+									</tbody>
+								</table>
+							</div>
+						</c:when>
+						<c:otherwise>
+							<div class="mt-4">
+								<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
+							</div>
+						</c:otherwise>
+					</c:choose>
 
-					<a
-						href="${pageContext.request.contextPath}/coordenador?acao=coordenador"
-						class="btn btn-ghost mt-4"> <i
-						class="fa-solid fa-arrow-left me-2"></i> <fmt:message
-							key="btn.voltar.coordenadores" />
+					<a href="${pageContext.request.contextPath}/coordenador?acao=coordenador"
+						class="btn btn-ghost mt-4">
+						<i class="fa-solid fa-arrow-left me-2"></i>
+						<fmt:message key="btn.voltar.coordenadores" />
 					</a>
 
 				</div>

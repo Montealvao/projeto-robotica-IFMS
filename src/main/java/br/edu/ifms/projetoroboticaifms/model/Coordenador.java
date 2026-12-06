@@ -8,7 +8,9 @@ public class Coordenador {
 	private Long id;
 	private String nome;
 	private String minibio;
-	private String foto;	
+	private String foto;
+
+	private int totalAtividades;
 
 	private List<Atividade> atividades = new ArrayList<>();
 
@@ -20,6 +22,14 @@ public class Coordenador {
 		this.nome = nome;
 		this.minibio = minibio;
 		this.foto = foto;
+	}
+
+	public int getTotalAtividades() {
+		return totalAtividades;
+	}
+
+	public void setTotalAtividades(int totalAtividades) {
+		this.totalAtividades = totalAtividades;
 	}
 
 	public Long getId() {
@@ -57,7 +67,6 @@ public class Coordenador {
 	public void setFoto(String foto) {
 		this.foto = foto;
 	}
-	
 
 	@Override
 	public String toString() {
