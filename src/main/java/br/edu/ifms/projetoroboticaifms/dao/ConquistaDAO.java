@@ -31,6 +31,33 @@ public class ConquistaDAO {
 		}
 	}
 
+	public Conquista buscarMaisRecente() throws SQLException {
+	    String sql =
+	        "SELECT id, titulo, descricao, data, atividade_id "
+	            + "FROM conquista "
+	            + "ORDER BY data DESC NULLS LAST, id DESC "
+	            + "LIMIT 1";
+
+	    conectar();
+
+	    try (PreparedStatement statement = connection.prepareStatement(sql);
+	        ResultSet resultSet = statement.executeQuery()) {
+	      if (resultSet.next()) {
+	        Conquista conquista = new Conquista();
+	        conquista.setId(resultSet.getLong("id"));
+	        conquista.setTitulo(resultSet.getString("titulo"));
+	        conquista.setDescricao(resultSet.getString("descricao"));
+	        conquista.setData(resultSet.getDate("data"));
+	        conquista.setAtividadeId(resultSet.getLong("atividade_id"));
+	        return conquista;
+	      }
+	    } finally {
+	      desconectar();
+	    }
+
+	    return null;
+	  }
+
 	private Conquista mapearConquista(ResultSet resultSet) throws SQLException {
 		Conquista conquista = new Conquista();
 		conquista.setId(resultSet.getLong("id"));
@@ -89,10 +116,8 @@ public class ConquistaDAO {
 		}
 
 		if (periodoId != null && periodoId > 0) {
-			sql.append(" AND EXISTS (")
-			   .append("SELECT 1 FROM atividade_periodo ap ")
-			   .append("WHERE ap.atividade_id = c.atividade_id AND ap.periodo_id = ?")
-			   .append(")");
+			sql.append(" AND EXISTS (").append("SELECT 1 FROM atividade_periodo ap ")
+					.append("WHERE ap.atividade_id = c.atividade_id AND ap.periodo_id = ?").append(")");
 			parametros.add(periodoId);
 		}
 
@@ -115,8 +140,7 @@ public class ConquistaDAO {
 		return totalConquistas;
 	}
 
-	public List<Conquista> filtrarPaginado(String busca, Long periodoId, int limite, int offset)
-			throws SQLException {
+	public List<Conquista> filtrarPaginado(String busca, Long periodoId, int limite, int offset) throws SQLException {
 		List<Conquista> conquistas = new ArrayList<>();
 		List<Object> parametros = new ArrayList<>();
 
@@ -129,10 +153,8 @@ public class ConquistaDAO {
 		}
 
 		if (periodoId != null && periodoId > 0) {
-			sql.append(" AND EXISTS (")
-			   .append("SELECT 1 FROM atividade_periodo ap ")
-			   .append("WHERE ap.atividade_id = c.atividade_id AND ap.periodo_id = ?")
-			   .append(")");
+			sql.append(" AND EXISTS (").append("SELECT 1 FROM atividade_periodo ap ")
+					.append("WHERE ap.atividade_id = c.atividade_id AND ap.periodo_id = ?").append(")");
 			parametros.add(periodoId);
 		}
 
