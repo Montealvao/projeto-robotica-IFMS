@@ -7,6 +7,9 @@ private Long id;
   private String minibio;
   private String foto;
   
+  private int totalParticipacoes;
+
+  
   
 
   public Estudante(){super();}
@@ -47,6 +50,14 @@ public Estudante(String nome, String minibio, String foto) {
 
   public void setFoto(String foto) {
     this.foto = foto;
+  }
+  
+  public int getTotalParticipacoes() {
+    return totalParticipacoes;
+  }
+
+  public void setTotalParticipacoes(int totalParticipacoes) {
+    this.totalParticipacoes = totalParticipacoes;
   }
   
   @Override

@@ -14,7 +14,11 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
 
 import br.edu.ifms.projetoroboticaifms.dao.EstudanteDAO;
+import br.edu.ifms.projetoroboticaifms.dao.ParticipacaoDAO;
+import br.edu.ifms.projetoroboticaifms.dao.PeriodoLetivoDAO;
 import br.edu.ifms.projetoroboticaifms.model.Estudante;
+import br.edu.ifms.projetoroboticaifms.model.Participacao;
+import br.edu.ifms.projetoroboticaifms.model.PeriodoLetivo;
 
 @WebServlet("/estudante")
 @MultipartConfig
@@ -22,10 +26,14 @@ public class EstudanteController extends HttpServlet {
   private static final long serialVersionUID = 1L;
 
   private EstudanteDAO estudanteDAO;
+  private ParticipacaoDAO participacaoDAO;
+  private PeriodoLetivoDAO periodoLetivoDAO;
 
   @Override
   public void init() throws ServletException {
     estudanteDAO = new EstudanteDAO();
+    participacaoDAO = new ParticipacaoDAO();
+    periodoLetivoDAO = new PeriodoLetivoDAO();
   }
 
   @Override
@@ -218,15 +226,20 @@ public class EstudanteController extends HttpServlet {
   }
   
   private void detalharEstudante(HttpServletRequest request, HttpServletResponse response)
-	      throws SQLException, ServletException, IOException {
-	    long id = Long.parseLong(request.getParameter("id"));
-	    
-	    Estudante estudante = estudanteDAO.buscarEstudantePorId(id);
-	    request.setAttribute("estudante", estudante);
-	    RequestDispatcher dispatcher =
-	        request.getRequestDispatcher("/estudante/estudante-detalhe.jsp");
-	    dispatcher.forward(request, response);
-	  }
+		    throws SQLException, ServletException, IOException {
+		  long id = Long.parseLong(request.getParameter("id"));
+
+		  Estudante estudante = estudanteDAO.buscarEstudantePorId(id);
+		  List<Participacao> participacoes =
+		      (estudante != null) ? participacaoDAO.listarPorEstudante(id) : List.of();
+
+		  request.setAttribute("estudante", estudante);
+		  request.setAttribute("listaParticipacoes", participacoes);
+
+		  RequestDispatcher dispatcher =
+		      request.getRequestDispatcher("/estudante/estudante-detalhe.jsp");
+		  dispatcher.forward(request, response);
+		}
   
   private void carregarPaginaEstudantes(HttpServletRequest request, String acaoAtual, int itensPorPagina)
 	      throws SQLException {
@@ -279,11 +292,10 @@ public class EstudanteController extends HttpServlet {
 	      urlPaginacao.append("&periodoId=").append(periodoId);
 	    }
 
-	    // Carrega os períodos cadastrados para popular o <select>
-//	    List<Periodo> periodos = periodoDAO.listarTodos();
+	    List<PeriodoLetivo> periodos = periodoLetivoDAO.listarTodos();
 
 	    request.setAttribute("listaEstudantes", estudantes);
-//	    request.setAttribute("listaPeriodos", periodos);
+	    request.setAttribute("listaPeriodos", periodos);
 	    request.setAttribute("busca", busca);
 	    request.setAttribute("periodoId", periodoId);
 	    request.setAttribute("paginaAtual", paginaAtual);

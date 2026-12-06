@@ -6,9 +6,8 @@
 
 <t:layout titulo="navbar.manutencao.participacoes">
 
-	<t:header secaoKey="breadcrumb.gerenciar"
-		paiKey="breadcrumb.gerenciar" paiUrl="#"
-		atualKey="navbar.manutencao.participacoes">
+	<t:header secaoKey="breadcrumb.gerenciar" paiKey="breadcrumb.gerenciar"
+		paiUrl="#" atualKey="navbar.manutencao.participacoes">
 		<h1>
 			<fmt:message key="navbar.manutencao.participacoes" />
 		</h1>
@@ -24,14 +23,14 @@
 
 			<t:filtro actionUrl="/participacao" acao="admin-participacao"
 				placeholderKey="filtro.buscar.participacao.placeholder"
-				valorBusca="${busca}"
-				periodos="${listaPeriodos}" periodoSelecionado="${periodoId}" />
+				valorBusca="${busca}" periodos="${listaPeriodos}"
+				periodoSelecionado="${periodoId}" />
 
 			<div class="d-flex justify-content-end mb-3">
 				<a href="${pageContext.request.contextPath}/participacao?acao=criar"
-					class="btn btn-neon btn-sm">
-					<i class="fa-solid fa-user-plus me-1"></i>
-					<fmt:message key="navbar.associar.participacao" />
+					class="btn btn-neon btn-sm"> <i
+					class="fa-solid fa-user-plus me-1"></i> <fmt:message
+						key="navbar.associar.participacao" />
 				</a>
 			</div>
 
@@ -51,45 +50,30 @@
 							<tbody>
 								<c:forEach var="p" items="${listaParticipacoes}">
 									<tr>
-										<td>
-											<a href="${pageContext.request.contextPath}/estudante?acao=detalhar&id=${p.estudanteId}">
+										<td><a
+											href="${pageContext.request.contextPath}/estudante?acao=detalhar&id=${p.estudanteId}">
 												<c:out value="${p.estudanteNome}" />
-											</a>
-										</td>
-										<td>
-											<a href="${pageContext.request.contextPath}/atividade?acao=detalhar&id=${p.atividadeId}">
+										</a></td>
+										<td><a
+											href="${pageContext.request.contextPath}/atividade?acao=detalhar&id=${p.atividadeId}">
 												<c:out value="${p.atividadeTitulo}" />
-											</a>
-										</td>
-										<td>
-											<c:choose>
+										</a></td>
+										<td><c:choose>
 												<c:when test="${not empty p.funcao}">
 													<c:out value="${p.funcao}" />
 												</c:when>
 												<c:otherwise>—</c:otherwise>
-											</c:choose>
-										</td>
-										<td>
-											<c:choose>
+											</c:choose></td>
+										<td><c:choose>
 												<c:when test="${not empty p.descricaoContribuicao}">
 													<c:out value="${p.descricaoContribuicao}" />
 												</c:when>
 												<c:otherwise>—</c:otherwise>
-											</c:choose>
-										</td>
+											</c:choose></td>
 										<td class="text-end text-nowrap">
-											<a href="${pageContext.request.contextPath}/participacao?acao=editar&estudanteId=${p.estudanteId}&atividadeId=${p.atividadeId}"
-												class="btn btn-sm btn-outline-light me-1"
-												title="<fmt:message key='botao.editar' />">
-												<i class="fa-solid fa-pen"></i>
-											</a>
-											<a href="${pageContext.request.contextPath}/participacao?acao=excluir&estudanteId=${p.estudanteId}&atividadeId=${p.atividadeId}"
-												class="btn btn-sm btn-outline-danger"
-												title="<fmt:message key='botao.excluir' />"
-												onclick="return confirm('<fmt:message key="confirmacao.exclusao" />');">
-												<i class="fa-solid fa-trash"></i>
-											</a>
-										</td>
+										<td class="text-end text-nowrap"><t:botoesAcao
+												urlBase="/participacao" estudanteId="${p.estudanteId}"
+												atividadeId="${p.atividadeId}" /></td>
 									</tr>
 								</c:forEach>
 							</tbody>
@@ -106,8 +90,8 @@
 				<fmt:message key="nota.integridade.participacao.desc" />
 			</div>
 
-			<t:paginacao urlBase="${urlPaginacao}"
-				paginaAtual="${paginaAtual}" totalPaginas="${totalPaginas}" />
+			<t:paginacao urlBase="${urlPaginacao}" paginaAtual="${paginaAtual}"
+				totalPaginas="${totalPaginas}" />
 
 		</div>
 	</section>

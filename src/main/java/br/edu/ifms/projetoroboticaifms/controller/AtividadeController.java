@@ -16,10 +16,12 @@ import javax.servlet.http.HttpServletResponse;
 import br.edu.ifms.projetoroboticaifms.dao.AtividadeDAO;
 import br.edu.ifms.projetoroboticaifms.dao.ConquistaDAO;
 import br.edu.ifms.projetoroboticaifms.dao.CoordenadorDAO;
+import br.edu.ifms.projetoroboticaifms.dao.ParticipacaoDAO;
 import br.edu.ifms.projetoroboticaifms.dao.PeriodoLetivoDAO;
 import br.edu.ifms.projetoroboticaifms.model.Atividade;
 import br.edu.ifms.projetoroboticaifms.model.Conquista;
 import br.edu.ifms.projetoroboticaifms.model.Coordenador;
+import br.edu.ifms.projetoroboticaifms.model.Participacao;
 import br.edu.ifms.projetoroboticaifms.model.PeriodoLetivo;
 
 @WebServlet("/atividade")
@@ -30,6 +32,7 @@ public class AtividadeController extends HttpServlet {
   private CoordenadorDAO coordenadorDAO;
   private ConquistaDAO conquistaDAO;
   private PeriodoLetivoDAO periodoLetivoDAO;
+  private ParticipacaoDAO participacaoDAO;
 
   @Override
   public void init() throws ServletException {
@@ -37,6 +40,7 @@ public class AtividadeController extends HttpServlet {
     coordenadorDAO = new CoordenadorDAO();
     conquistaDAO = new ConquistaDAO();
     periodoLetivoDAO = new PeriodoLetivoDAO();
+    participacaoDAO = new ParticipacaoDAO();
   }
 
   @Override
@@ -118,28 +122,48 @@ public class AtividadeController extends HttpServlet {
   }
 
   private void apagarAtividade(HttpServletRequest request, HttpServletResponse response)
-      throws IOException {
+	      throws ServletException, IOException {
+	    long id = Long.parseLong(request.getParameter("id"));
 
-    try {
-      long id = Long.parseLong(request.getParameter("id"));
+	    Atividade atividade = new Atividade();
+	    atividade.setId(id);
 
-      Atividade atividade = new Atividade();
-      atividade.setId(id);
+	    try {
+	      atividadeDAO.excluir(atividade);
+	      request.getSession().setAttribute("mensagem", "atividade.msg.excluida");
+	    } catch (SQLException e) {
+	      if (isErroIntegridade(e)) {
+	        request.getSession().setAttribute("erro", "atividade.msg.erro.integridade");
+	      } else {
+	        throw new ServletException("Não foi possível apagar a atividade.", e);
+	      }
+	    }
 
-      atividadeDAO.excluir(atividade);
+	    response.sendRedirect(request.getContextPath() + "/atividade?acao=admin-atividade");
+	  }
 
-      request.getSession().setAttribute("mensagemSucesso", "Atividade excluída com sucesso!");
-
-      String pathListagem = request.getContextPath() + "/atividade?acao=admin-atividade";
-      response.sendRedirect(pathListagem);
-
-    } catch (SQLException e) {
-      getServletContext().log("Erro ao apagar atividade", e);
-
-      response.sendError(
-          HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Não foi possível apagar a atividade.");
-    }
-  }
+  private boolean isErroIntegridade(Throwable throwable) {
+	    Throwable atual = throwable;
+	    while (atual != null) {
+	      if (atual instanceof SQLException) {
+	        String sqlState = ((SQLException) atual).getSQLState();
+	        if (sqlState != null && sqlState.startsWith("23")) {
+	          return true;
+	        }
+	      }
+	      String msg = atual.getMessage();
+	      if (msg != null) {
+	        String msgLower = msg.toLowerCase();
+	        if (msgLower.contains("foreign key constraint")
+	            || msgLower.contains("violates restrict")
+	            || msgLower.contains("fk_conquista_atividade")) {
+	          return true;
+	        }
+	      }
+	      atual = atual.getCause();
+	    }
+	    return false;
+	  }
 
   private void criarAtividade(HttpServletRequest request, HttpServletResponse response)
       throws SQLException, ServletException, IOException {
@@ -248,31 +272,34 @@ public class AtividadeController extends HttpServlet {
   }
 
   private void detalharAtividade(HttpServletRequest request, HttpServletResponse response)
-      throws SQLException, ServletException, IOException {
-    long id = Long.parseLong(request.getParameter("id"));
+		    throws SQLException, ServletException, IOException {
+		  long id = Long.parseLong(request.getParameter("id"));
 
-    Atividade atividade = atividadeDAO.buscarAtividadePorId(id);
-    Coordenador coordenador = null;
-    List<Conquista> conquistas = new ArrayList<>();
-    List<PeriodoLetivo> periodos = new ArrayList<>();
+		  Atividade atividade = atividadeDAO.buscarAtividadePorId(id);
+		  Coordenador coordenador = null;
+		  List<Conquista> conquistas = new ArrayList<>();
+		  List<PeriodoLetivo> periodos = new ArrayList<>();
+		  List<Participacao> participacoes = new ArrayList<>();
 
-    if (atividade != null) {
-      if (atividade.getCoordenadorId() > 0) {
-        coordenador = coordenadorDAO.buscarCoordenadorPorId(atividade.getCoordenadorId());
-      }
-      conquistas = conquistaDAO.listarPorAtividade(id);
-      periodos = periodoLetivoDAO.listarPorAtividade(id);
-    }
+		  if (atividade != null) {
+		    if (atividade.getCoordenadorId() > 0) {
+		      coordenador = coordenadorDAO.buscarCoordenadorPorId(atividade.getCoordenadorId());
+		    }
+		    conquistas = conquistaDAO.listarPorAtividade(id);
+		    periodos = periodoLetivoDAO.listarPorAtividade(id);
+		    participacoes = participacaoDAO.listarPorAtividade(id);
+		  }
 
-    request.setAttribute("atividade", atividade);
-    request.setAttribute("coordenador", coordenador);
-    request.setAttribute("listaConquistas", conquistas);
-    request.setAttribute("listaPeriodos", periodos);
+		  request.setAttribute("atividade", atividade);
+		  request.setAttribute("coordenador", coordenador);
+		  request.setAttribute("listaConquistas", conquistas);
+		  request.setAttribute("listaPeriodos", periodos);
+		  request.setAttribute("listaParticipacoes", participacoes);
 
-    RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/atividade/atividade-detalhe.jsp");
-    dispatcher.forward(request, response);
-  }
+		  RequestDispatcher dispatcher =
+		      request.getRequestDispatcher("/atividade/atividade-detalhe.jsp");
+		  dispatcher.forward(request, response);
+		}
 
   private void carregarDadosFormulario(HttpServletRequest request) throws SQLException {
     List<Coordenador> coordenadores = coordenadorDAO.listarTodosCoordenadores(100, 0);

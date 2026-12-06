@@ -69,7 +69,7 @@
 												</c:otherwise>
 											</c:choose></td>
 										<td><c:out value="${estudante.nome}"></c:out></td>
-										<td>3</td>
+										<td>${estudante.totalParticipacoes}</td>
 										<td class="text-end"><t:botoesAcao urlBase="/estudante"
 												id="${estudante.id}" /></td>
 									</tr>

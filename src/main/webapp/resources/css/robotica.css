@@ -377,3 +377,12 @@
 }
 .table-tech .col-main { overflow-wrap: anywhere; }
 .tcard.d-flex > div:not(.avatar) { min-width: 0; }   /* deixa a coluna do texto encolher dentro do flex */
+
+.form-select:disabled,
+.form-control:disabled {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+  border-color: rgba(255, 255, 255, 0.12);
+  opacity: 1;
+  background-image: none;
+}
