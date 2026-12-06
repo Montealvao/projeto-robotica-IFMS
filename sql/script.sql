@@ -95,3 +95,20 @@ CREATE TABLE conquista (
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
+
+CREATE TABLE usuario (
+    id BIGSERIAL PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    senha_hash VARCHAR(255),
+    papel VARCHAR(30) NOT NULL DEFAULT 'COORDENADOR',
+    ativo BOOLEAN NOT NULL DEFAULT FALSE,
+    token VARCHAR(100),
+    token_expiracao TIMESTAMP,
+    coordenador_id BIGINT,
+    estudante_id BIGINT,
+    CONSTRAINT fk_usuario_coordenador FOREIGN KEY (coordenador_id)
+        REFERENCES coordenador (id) ON DELETE SET NULL,
+    CONSTRAINT fk_usuario_estudante FOREIGN KEY (estudante_id)
+        REFERENCES estudante (id) ON DELETE SET NULL
+);
