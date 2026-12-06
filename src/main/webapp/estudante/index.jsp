@@ -55,7 +55,7 @@
 											<c:out value="${estudante.minibio}" />
 										</p>
 										<div class="mt-2">
-											<span class="badge badge-type px-2 py-1">3 <fmt:message
+											<span class="badge badge-type px-2 py-1">${estudante.totalParticipacoes} <fmt:message
 													key="label.atividades.min" /></span>
 										</div>
 										<a

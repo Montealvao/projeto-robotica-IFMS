@@ -34,7 +34,7 @@
 								</c:otherwise>
 							</c:choose>
 						</div>
-						
+
 						<h3>
 							<c:out value="${estudante.nome }"></c:out>
 						</h3>
@@ -52,46 +52,92 @@
 						<fmt:message key="titulo.atividades.participou" />
 					</h2>
 
-					<div class="table-wrap mt-4 table-responsive">
-						<table class="table table-tech table-hover">
-							<thead>
-								<tr>
-									<th><fmt:message key="label.atividade" /></th>
-									<th><fmt:message key="tabela.tipo" /></th>
-									<th><fmt:message key="tabela.funcao" /></th>
-									<th><fmt:message key="tabela.contribuicao" /></th>
-									<th><fmt:message key="tabela.periodos" /></th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td><a href="#">Negrótica — 2026</a></td>
-									<td><span class="badge badge-type px-2 py-1">Projeto</span></td>
-									<td>Função exercida</td>
-									<td>Descrição da contribuição do estudante na atividade.</td>
-									<td>2026/1 · 2026/2</td>
-								</tr>
-								<tr>
-									<td><a href="#">Negrótica — 2026</a></td>
-									<td><span class="badge badge-type px-2 py-1">Projeto</span></td>
-									<td>Função exercida</td>
-									<td>Descrição da contribuição do estudante na atividade.</td>
-									<td>2026/1 · 2026/2</td>
-								</tr>
-								<tr>
-									<td><a href="#">Negrótica — 2026</a></td>
-									<td><span class="badge badge-type px-2 py-1">Projeto</span></td>
-									<td>Função exercida</td>
-									<td>Descrição da contribuição do estudante na atividade.</td>
-									<td>2026/1 · 2026/2</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
+					<c:choose>
+						<c:when test="${not empty listaParticipacoes}">
+							<div class="table-wrap mt-4 table-responsive">
+								<table class="table table-tech table-hover">
+									<thead>
+										<tr>
+											<th><fmt:message key="label.atividade" /></th>
+											<th><fmt:message key="tabela.tipo" /></th>
+											<th><fmt:message key="tabela.periodos" /></th>
+											<th><fmt:message key="tabela.funcao" /></th>
+											<th><fmt:message key="tabela.contribuicao" /></th>
+										</tr>
+									</thead>
+									<tbody>
+										<c:forEach var="p" items="${listaParticipacoes}">
+											<tr>
+												<td><a
+													href="${pageContext.request.contextPath}/atividade?acao=detalhar&id=${p.atividadeId}">
+														<c:out value="${p.atividadeTitulo}" />
+												</a></td>
+												<td><span class="badge badge-type px-2 py-1"> <c:choose>
+															<c:when test="${p.atividadeTipo eq 'Projeto'}">
+																<fmt:message key="badge.projeto" />
+															</c:when>
+															<c:when test="${p.atividadeTipo eq 'Estágio'}">
+																<fmt:message key="badge.estagio" />
+															</c:when>
+															<c:when test="${p.atividadeTipo eq 'Tarefa'}">
+																<fmt:message key="opcao.tarefa" />
+															</c:when>
+															<c:when test="${p.atividadeTipo eq 'Oficina'}">
+																<fmt:message key="opcao.oficina" />
+															</c:when>
+															<c:when test="${p.atividadeTipo eq 'Palestra'}">
+																<fmt:message key="opcao.palestra" />
+															</c:when>
+															<c:when test="${p.atividadeTipo eq 'Evento'}">
+																<fmt:message key="opcao.evento" />
+															</c:when>
+															<c:when test="${p.atividadeTipo eq 'Competição'}">
+																<fmt:message key="badge.competicao" />
+															</c:when>
+															<c:when test="${p.atividadeTipo eq 'Visita'}">
+																<fmt:message key="opcao.visita" />
+															</c:when>
+															<c:otherwise>
+																<c:out value="${p.atividadeTipo}" />
+															</c:otherwise>
+														</c:choose>
+												</span></td>
+												<td><c:choose>
+														<c:when test="${not empty p.periodosDescricao}">
+															<c:out value="${p.periodosDescricao}" />
+														</c:when>
+														<c:otherwise>—</c:otherwise>
+													</c:choose></td>
+												<td><c:choose>
+														<c:when test="${not empty p.funcao}">
+															<c:out value="${p.funcao}" />
+														</c:when>
+														<c:otherwise>—</c:otherwise>
+													</c:choose></td>
+												<td><c:choose>
+														<c:when test="${not empty p.descricaoContribuicao}">
+															<c:out value="${p.descricaoContribuicao}" />
+														</c:when>
+														<c:otherwise></c:otherwise>
+													</c:choose></td>
+											</tr>
+										</c:forEach>
+									</tbody>
+								</table>
+							</div>
+						</c:when>
+						<c:otherwise>
+							<div class="mt-4">
+								<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
+							</div>
+						</c:otherwise>
+					</c:choose>
 
-					<a href="${pageContext.request.contextPath}/estudante?acao=estudante" class="btn btn-ghost mt-4"> <i
-						class="fa-solid fa-arrow-left me-2"></i>
-					<fmt:message key="btn.voltar.estudantes" />
+					<a
+						href="${pageContext.request.contextPath}/estudante?acao=estudante"
+						class="btn btn-ghost mt-4"> <i
+						class="fa-solid fa-arrow-left me-2"></i> <fmt:message
+							key="btn.voltar.estudantes" />
 					</a>
 
 				</div>

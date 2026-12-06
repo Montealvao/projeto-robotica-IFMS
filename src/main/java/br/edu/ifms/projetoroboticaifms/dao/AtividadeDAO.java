@@ -317,19 +317,17 @@ public class AtividadeDAO {
   }
 
   public boolean excluir(Atividade atividade) throws SQLException {
-    String sql = "DELETE FROM atividade WHERE id = ?";
+	    String sql = "DELETE FROM atividade WHERE id = ?";
 
-    conectar();
+	    conectar();
 
-    try (PreparedStatement statement = connection.prepareStatement(sql)) {
-      statement.setLong(1, atividade.getId());
-      return statement.executeUpdate() > 0;
-    } catch (SQLException e) {
-      throw new SQLException("Erro ao apagar a atividade de ID " + atividade.getId(), e);
-    } finally {
-      desconectar();
-    }
-  }
+	    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+	      statement.setLong(1, atividade.getId());
+	      return statement.executeUpdate() > 0;
+	    } finally {
+	      desconectar();
+	    }
+	  }
 
   public int contarTotal() throws SQLException {
     int total = 0;

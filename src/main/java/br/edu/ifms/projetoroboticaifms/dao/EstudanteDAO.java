@@ -102,13 +102,15 @@ public class EstudanteDAO {
 	    return totalEstudantes;
 	}
 
-	public List<Estudante> filtrarPaginado(String busca, Long periodoId, int limite, int offset)
+  public List<Estudante> filtrarPaginado(String busca, Long periodoId, int limite, int offset)
 	        throws SQLException {
 	    List<Estudante> estudantes = new ArrayList<>();
 	    List<Object> parametros = new ArrayList<>();
 
 	    StringBuilder sql = new StringBuilder(
-	        "SELECT e.id, e.nome, e.minibio, e.foto FROM estudante e WHERE 1=1");
+	        "SELECT e.id, e.nome, e.minibio, e.foto, "
+	            + "(SELECT COUNT(*) FROM participacao p WHERE p.estudante_id = e.id) AS total_participacoes "
+	            + "FROM estudante e WHERE 1=1");
 
 	    if (busca != null && !busca.isBlank()) {
 	        sql.append(" AND e.nome ILIKE ?");
@@ -142,6 +144,7 @@ public class EstudanteDAO {
 	                estudante.setNome(resultSet.getString("nome"));
 	                estudante.setMinibio(resultSet.getString("minibio"));
 	                estudante.setFoto(resultSet.getString("foto"));
+	                estudante.setTotalParticipacoes(resultSet.getInt("total_participacoes"));
 
 	                estudantes.add(estudante);
 	            }
