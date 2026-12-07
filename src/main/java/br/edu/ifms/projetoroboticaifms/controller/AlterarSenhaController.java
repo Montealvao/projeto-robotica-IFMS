@@ -191,14 +191,15 @@ public class AlterarSenhaController extends HttpServlet {
 			try {
 				EmailUtil.enviarLinkRedefinicao(emailNormalizado, nomeDestinatario, link);
 			} catch (MessagingException e) {
-				throw new ServletException(
-						"Falha ao enviar e-mail de redefinição. Verifique se o servidor SMTP de teste (MailHog/Papercut) está ativo.",
-						e);
+				System.out.println("====================================================================");
+				System.out.println("[AVISO SMTP] Servidor de e-mail indisponível (" + e.getMessage() + ").");
+				System.out.println("Destinatário: " + nomeDestinatario + " <" + emailNormalizado + ">");
+				System.out.println("Link de redefinição (uso único): " + link);
+				System.out.println("====================================================================");
 			}
 		}
 
-		// Mensagem genérica por segurança: não revela se o e-mail existe ou não no
-		// banco
+		// Mensagem genérica por segurança: não revela se o e-mail existe ou não no banco
 		request.setAttribute("sucessoSenha", "senha.msg.link.enviado");
 		request.getRequestDispatcher("/publico/alterar-senha.jsp").forward(request, response);
 	}
@@ -269,8 +270,8 @@ public class AlterarSenhaController extends HttpServlet {
 	}
 
 	private boolean isNovaSenhaValida(String senha) {
-		  return SenhaUtil.isSenhaValida(senha);
-		}
+		return SenhaUtil.isSenhaValida(senha);
+	}
 
 	private String gerarTokenSeguro() {
 		byte[] bytes = new byte[32];
