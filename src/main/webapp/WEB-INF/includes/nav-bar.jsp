@@ -51,6 +51,9 @@
 							key="navbar.gerenciar" />
 				</a>
 					<ul class="dropdown-menu dropdown-menu-end">
+						<li><a class="dropdown-item" href="#"><i
+								class="fa-solid fa-gauge me-2"></i>Painel de gerenciamento</a></li>
+						<li><hr class="dropdown-divider"></li>
 						<li><a class="dropdown-item"
 							href="${pageContext.request.contextPath}/estudante?acao=criar">
 								<i class="fa-solid fa-user-plus me-2"></i> <fmt:message

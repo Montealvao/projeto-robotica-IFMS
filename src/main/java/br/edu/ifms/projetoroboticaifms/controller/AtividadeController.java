@@ -109,9 +109,8 @@ public class AtividadeController extends HttpServlet {
 
 		carregarPaginaAtividades(request, "admin-atividade", 10);
 
-		String path = request.getServletPath() + "/manutencao-atividade.jsp";
-		RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-		dispatcher.forward(request, response);
+		String path = "/WEB-INF/admin/atividade/manutencao-atividade.jsp";
+		request.getRequestDispatcher(path).forward(request, response);
 	}
 
 	private void listarAtividades(HttpServletRequest request, HttpServletResponse response)
@@ -119,7 +118,7 @@ public class AtividadeController extends HttpServlet {
 
 		carregarPaginaAtividades(request, "atividade", 6);
 
-		String path = request.getServletPath() + "/index.jsp";
+		String path = "/atividade/index.jsp";
 		RequestDispatcher dispatcher = request.getRequestDispatcher(path);
 		dispatcher.forward(request, response);
 	}
@@ -153,7 +152,6 @@ public class AtividadeController extends HttpServlet {
 		String periodoParam = request.getParameter("periodoId");
 
 		if (periodoParam == null) {
-			// seleção de periodo mais recente na abertura do rel
 			if (!periodos.isEmpty()) {
 				periodoId = periodos.get(0).getId();
 			}
@@ -187,7 +185,8 @@ public class AtividadeController extends HttpServlet {
 		request.setAttribute("periodoSelecionadoObj", periodoSelecionadoObj);
 		request.setAttribute("listaAtividades", atividades);
 
-		RequestDispatcher dispatcher = request.getRequestDispatcher("/atividade/relatorio-atividade.jsp");
+		RequestDispatcher dispatcher =
+				request.getRequestDispatcher("/WEB-INF/admin/atividade/relatorio-atividade.jsp");
 		dispatcher.forward(request, response);
 	}
 
@@ -218,7 +217,8 @@ public class AtividadeController extends HttpServlet {
 
 		carregarDadosFormulario(request);
 
-		RequestDispatcher dispatcher = request.getRequestDispatcher("/atividade/formulario-atividade.jsp");
+		RequestDispatcher dispatcher =
+				request.getRequestDispatcher("/WEB-INF/admin/atividade/formulario-atividade.jsp");
 		dispatcher.forward(request, response);
 	}
 
@@ -261,7 +261,8 @@ public class AtividadeController extends HttpServlet {
 			request.setAttribute("atividade", atividade);
 			request.setAttribute("periodosSelecionados", periodoIds);
 			carregarDadosFormulario(request);
-			request.getRequestDispatcher("/atividade/formulario-atividade.jsp").forward(request, response);
+			request.getRequestDispatcher("/WEB-INF/admin/atividade/formulario-atividade.jsp")
+					.forward(request, response);
 			return;
 		}
 
@@ -270,7 +271,8 @@ public class AtividadeController extends HttpServlet {
 			request.setAttribute("atividade", atividade);
 			request.setAttribute("periodosSelecionados", periodoIds);
 			carregarDadosFormulario(request);
-			request.getRequestDispatcher("/atividade/formulario-atividade.jsp").forward(request, response);
+			request.getRequestDispatcher("/WEB-INF/admin/atividade/formulario-atividade.jsp")
+					.forward(request, response);
 			return;
 		}
 
@@ -309,7 +311,8 @@ public class AtividadeController extends HttpServlet {
 		request.setAttribute("periodosSelecionados", periodoLetivoDAO.listarIdsPorAtividade(id));
 		carregarDadosFormulario(request);
 
-		RequestDispatcher dispatcher = request.getRequestDispatcher("/atividade/formulario-atividade.jsp");
+		RequestDispatcher dispatcher =
+				request.getRequestDispatcher("/WEB-INF/admin/atividade/formulario-atividade.jsp");
 		dispatcher.forward(request, response);
 	}
 

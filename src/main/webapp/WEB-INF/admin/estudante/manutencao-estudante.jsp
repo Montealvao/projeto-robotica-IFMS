@@ -43,37 +43,50 @@
 							<th><fmt:message key="tabela.foto" /></th>
 							<th><fmt:message key="tabela.nome" /></th>
 							<th><fmt:message key="tabela.participacoes" /></th>
-							<th class="text-end"><fmt:message key="tabela.acoes" /></th>
+							<th><fmt:message key="usuario.email" /></th>
+							<th class="text-center"><fmt:message key="usuario.status" /></th>
+							<th class="text-center"><fmt:message key="tabela.acoes" /></th>
 						</tr>
 					</thead>
-					
+
 					<tbody>
 						<c:choose>
 							<c:when test="${not empty listaEstudantes}">
 								<c:forEach var="estudante" items="${listaEstudantes}">
-									<tr>
-										<td class="d-none d-md-table-cell"><c:out
-												value="${estudante.id}"></c:out></td>
-										<td><c:choose>
-												<c:when test="${not empty estudante.foto}">
-													<img
-														src="${pageContext.request.contextPath}/${estudante.foto}"
-														alt="<c:out value='${estudante.nome}'/>"
-														class="rounded-circle object-fit-cover border border-secondary"
-														style="width: 50px; height: 50px;">
-												</c:when>
-												<c:otherwise>
-													<div class="avatar flex-shrink-0">
-														<i class="fa-solid fa-user"></i>
-													</div>
-												</c:otherwise>
-											</c:choose></td>
-										<td><c:out value="${estudante.nome}"></c:out></td>
-										<td>${estudante.totalParticipacoes}</td>
-										<td class="text-end"><t:botoesAcao urlBase="/estudante"
-												id="${estudante.id}" /></td>
-									</tr>
-								</c:forEach>
+	<tr>
+		<td class="d-none d-md-table-cell">
+			<c:out value="${estudante.id}" />
+		</td>
+		<td>
+			<c:choose>
+				<c:when test="${not empty estudante.foto}">
+					<img
+						src="${pageContext.request.contextPath}/${estudante.foto}"
+						alt="<c:out value='${estudante.nome}' />"
+						class="rounded-circle object-fit-cover border border-secondary"
+						style="width: 50px; height: 50px;">
+				</c:when>
+				<c:otherwise>
+					<div class="avatar flex-shrink-0">
+						<i class="fa-solid fa-user"></i>
+					</div>
+				</c:otherwise>
+			</c:choose>
+		</td>
+		<td><c:out value="${estudante.nome}" /></td>
+		<td><c:out value="${estudante.totalParticipacoes}" /></td>
+		<td><c:out value="${estudante.email}" /></td>
+		<td class="text-center">
+			<t:botaoStatus url="/estudante"
+				id="${estudante.id}"
+				ativo="${estudante.ativo}" />
+		</td>
+		<td class="text-end">
+			<t:botoesAcao urlBase="/estudante"
+				id="${estudante.id}" />
+		</td>
+	</tr>
+</c:forEach>
 							</c:when>
 							<c:otherwise>
 								<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />

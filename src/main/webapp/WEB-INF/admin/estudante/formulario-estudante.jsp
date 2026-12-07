@@ -41,6 +41,29 @@
 							</div>
 
 							<div class="mb-3">
+								<label for="email" class="form-label"> <fmt:message
+										key="usuario.email" /> *
+								</label> <input type="email" class="form-control" id="email"
+									name="email" value="<c:out value='${coordenador.email}' />"
+									placeholder="usuario@ifms.edu.br" maxlength="150" required>
+							</div>
+
+							<c:if test="${empty coordenador.id}">
+								<div class="mb-3">
+									<label for="senha" class="form-label"> <fmt:message
+											key="usuario.senhaInicial" /> *
+									</label> <input type="password" class="form-control" id="senha"
+										name="senha" minlength="8" maxlength="72"
+										autocomplete="new-password" required>
+									<div class="form-text text-muted-2">
+										<fmt:message key="senha.regra.tamanho" />
+										&bull;
+										<fmt:message key="senha.regra.alfanumerica" />
+									</div>
+								</div>
+							</c:if>
+
+							<div class="mb-3">
 								<label for="minibio" class="form-label"><fmt:message
 										key="estudante.label.minibio" /></label>
 								<textarea class="form-control" id="minibio" rows="4"

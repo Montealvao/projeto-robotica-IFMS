@@ -80,8 +80,8 @@ public class ConquistaController extends HttpServlet {
           detalharConquista(request, response);
           break;
         default:
-            response.sendRedirect(homeUrl);
-            break;
+          response.sendRedirect(homeUrl);
+          break;
       }
     } catch (Exception ex) {
       throw new ServletException(ex);
@@ -93,8 +93,8 @@ public class ConquistaController extends HttpServlet {
 
     carregarPaginaConquistas(request, "admin-conquista", 10);
 
-    String path = request.getServletPath() + "/manutencao-conquista.jsp";
-    RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+    RequestDispatcher dispatcher =
+        request.getRequestDispatcher("/WEB-INF/admin/conquista/manutencao-conquista.jsp");
     dispatcher.forward(request, response);
   }
 
@@ -102,8 +102,7 @@ public class ConquistaController extends HttpServlet {
       throws SQLException, ServletException, IOException {
     carregarPaginaConquistas(request, "conquista", 6);
 
-    String path = request.getServletPath() + "/index.jsp";
-    RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+    RequestDispatcher dispatcher = request.getRequestDispatcher("/conquista/index.jsp");
     dispatcher.forward(request, response);
   }
 
@@ -137,45 +136,58 @@ public class ConquistaController extends HttpServlet {
     carregarAtividades(request);
 
     RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/conquista/formulario-conquista.jsp");
+        request.getRequestDispatcher("/WEB-INF/admin/conquista/formulario-conquista.jsp");
     dispatcher.forward(request, response);
   }
 
   private void gravarConquista(HttpServletRequest request, HttpServletResponse response)
-      throws ServletException, IOException {
-	  String idStr = request.getParameter("id");
-	    String titulo = request.getParameter("titulo");
-	    String descricao = request.getParameter("descricao");
-	    String dataStr = request.getParameter("data");
-	    String atividadeIdStr = request.getParameter("atividadeId");
+      throws SQLException, ServletException, IOException {
+    String idStr = request.getParameter("id");
+    String titulo = request.getParameter("titulo");
+    String descricao = request.getParameter("descricao");
+    String dataStr = request.getParameter("data");
+    String atividadeIdStr = request.getParameter("atividadeId");
 
-	    Conquista conquista = new Conquista();
-	    conquista.setTitulo(titulo);
-	    conquista.setDescricao(descricao);
+    Conquista conquista = new Conquista();
+    if (idStr != null && !idStr.trim().isEmpty()) {
+      conquista.setId(Long.parseLong(idStr));
+    }
+    conquista.setTitulo(titulo != null ? titulo.trim() : null);
+    conquista.setDescricao(descricao);
 
-	    if (dataStr != null && !dataStr.isBlank()) {
-	      conquista.setData(Date.valueOf(dataStr));
-	    }
+    if (dataStr != null && !dataStr.isBlank()) {
+      conquista.setData(Date.valueOf(dataStr));
+    }
 
-	    if (atividadeIdStr != null && !atividadeIdStr.isBlank()) {
-	      conquista.setAtividadeId(Long.parseLong(atividadeIdStr));
-	    }
+    if (atividadeIdStr != null && !atividadeIdStr.isBlank()) {
+      conquista.setAtividadeId(Long.parseLong(atividadeIdStr));
+    }
+
+    if (conquista.getTitulo() == null
+        || conquista.getTitulo().isBlank()
+        || conquista.getAtividadeId() == null
+        || conquista.getAtividadeId() <= 0) {
+      request.setAttribute("erro", "conquista.msg.campos.obrigatorios");
+      request.setAttribute("conquista", conquista);
+      carregarAtividades(request);
+      request
+          .getRequestDispatcher("/WEB-INF/admin/conquista/formulario-conquista.jsp")
+          .forward(request, response);
+      return;
+    }
 
     String chaveMensagem;
     String chaveRedirecionamento;
 
     if (idStr == null || idStr.trim().isEmpty()) {
       try {
-        Conquista conquistaGravada = conquistaDAO.inserirConquista(conquista);
-        System.out.println("Conquista gravada com sucesso! ID: " + conquistaGravada.getId());
+        conquistaDAO.inserirConquista(conquista);
         chaveMensagem = "conquista.msg.cadastrado";
         chaveRedirecionamento = "/conquista?acao=criar";
       } catch (SQLException e) {
         throw new ServletException("Não foi possível gravar a conquista.", e);
       }
     } else {
-      long id = Long.parseLong(idStr);
-      conquista.setId(id);
       try {
         conquistaDAO.atualizarConquista(conquista);
         chaveMensagem = "conquista.msg.atualizado";
@@ -198,7 +210,7 @@ public class ConquistaController extends HttpServlet {
     carregarAtividades(request);
 
     RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/conquista/formulario-conquista.jsp");
+        request.getRequestDispatcher("/WEB-INF/admin/conquista/formulario-conquista.jsp");
     dispatcher.forward(request, response);
   }
 
