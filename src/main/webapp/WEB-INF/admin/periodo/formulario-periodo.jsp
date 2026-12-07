@@ -10,7 +10,7 @@
 <t:layout titulo="${tituloPaginaKey}">
 
 	<t:header secaoKey="breadcrumb.gerenciar"
-		paiKey="breadcrumb.gerenciar" paiUrl="#"
+		paiKey="breadcrumb.gerenciar" paiUrl="/coordenador?acao=painel"
 		atualKey="${tituloPaginaKey}">
 		<h1>
 			<fmt:message key="${tituloPaginaKey}" />

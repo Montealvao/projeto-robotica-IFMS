@@ -48,7 +48,7 @@
 									placeholder="usuario@ifms.edu.br" maxlength="150" required>
 							</div>
 
-							<c:if test="${empty coordenador.id}">
+							<c:if test="${empty estudante.id}">
 								<div class="mb-3">
 									<label for="senha" class="form-label"> <fmt:message
 											key="usuario.senhaInicial" /> *
