@@ -84,14 +84,14 @@ public class PeriodoLetivoController extends HttpServlet {
     carregarPaginaPeriodos(request, "admin-periodo", 10);
 
     RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/periodo/manutencao-periodo.jsp");
+        request.getRequestDispatcher("/WEB-INF/admin/periodo/manutencao-periodo.jsp");
     dispatcher.forward(request, response);
   }
 
   private void criarPeriodo(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/periodo/formulario-periodo.jsp");
+        request.getRequestDispatcher("/WEB-INF/admin/periodo/formulario-periodo.jsp");
     dispatcher.forward(request, response);
   }
 

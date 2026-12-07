@@ -78,6 +78,16 @@ a {
 	text-decoration: none;
 }
 
+/* ===== Identificação institucional ===== */
+.inst-bar { background: #080a0c; border-bottom: 1px solid var(--line); padding: .35rem 0; font-size: .78rem; color: var(--muted); }
+.inst-logo { height: 28px; width: auto; display: block; }
+.inst-logo-lg { height: 40px; }
+.inst-text { font-family: 'Chakra Petch', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.inst-text::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .6rem; border-radius: 1px; background: var(--neon); box-shadow: 0 0 6px rgba(25,230,180,.6); }
+
+/* Placa clara: só use se a logo for colorida e não houver versão para fundo escuro */
+.inst-logo-plate { display: inline-flex; background: #fff; padding: .3rem .7rem; border-radius: 2px; }
+
 a:hover {
 	color: #6dffd9;
 }

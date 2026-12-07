@@ -9,6 +9,9 @@ public class Coordenador {
 	private String nome;
 	private String minibio;
 	private String foto;
+	private String email;
+	private String senhaHash;
+	private boolean ativo = true;
 
 	private int totalAtividades;
 
@@ -22,6 +25,30 @@ public class Coordenador {
 		this.nome = nome;
 		this.minibio = minibio;
 		this.foto = foto;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getSenhaHash() {
+		return senhaHash;
+	}
+
+	public void setSenhaHash(String senhaHash) {
+		this.senhaHash = senhaHash;
+	}
+
+	public boolean isAtivo() {
+		return ativo;
+	}
+
+	public void setAtivo(boolean ativo) {
+		this.ativo = ativo;
 	}
 
 	public int getTotalAtividades() {

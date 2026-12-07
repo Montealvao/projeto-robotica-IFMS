@@ -105,7 +105,7 @@ public class ParticipacaoController extends HttpServlet {
     carregarPaginaParticipacoes(request, "admin-participacao", 10);
 
     RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/participacao/manutencao-participacao.jsp");
+        request.getRequestDispatcher("/WEB-INF/admin/participacao/manutencao-participacao.jsp");
     dispatcher.forward(request, response);
   }
 
@@ -134,7 +134,7 @@ public class ParticipacaoController extends HttpServlet {
     carregarDadosFormulario(request);
 
     RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/participacao/formulario-participacao.jsp");
+        request.getRequestDispatcher("/WEB-INF/admin/participacao/formulario-participacao.jsp");
     dispatcher.forward(request, response);
   }
 
@@ -150,7 +150,7 @@ public class ParticipacaoController extends HttpServlet {
     carregarDadosFormulario(request);
 
     RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/participacao/formulario-participacao.jsp");
+        request.getRequestDispatcher("/WEB-INF/admin/participacao/formulario-participacao.jsp");
     dispatcher.forward(request, response);
   }
 
@@ -180,7 +180,7 @@ public class ParticipacaoController extends HttpServlet {
       request.setAttribute("modoEdicao", modoEdicao);
       carregarDadosFormulario(request);
       request
-          .getRequestDispatcher("/participacao/formulario-participacao.jsp")
+          .getRequestDispatcher("/WEB-INF/admin/participacao/formulario-participacao.jsp")
           .forward(request, response);
       return;
     }
@@ -191,7 +191,7 @@ public class ParticipacaoController extends HttpServlet {
       request.setAttribute("modoEdicao", false);
       carregarDadosFormulario(request);
       request
-          .getRequestDispatcher("/participacao/formulario-participacao.jsp")
+          .getRequestDispatcher("/WEB-INF/admin/participacao/formulario-participacao.jsp")
           .forward(request, response);
       return;
     }

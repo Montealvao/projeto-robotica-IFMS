@@ -19,6 +19,7 @@ import br.edu.ifms.projetoroboticaifms.dao.PeriodoLetivoDAO;
 import br.edu.ifms.projetoroboticaifms.model.Estudante;
 import br.edu.ifms.projetoroboticaifms.model.Participacao;
 import br.edu.ifms.projetoroboticaifms.model.PeriodoLetivo;
+import br.edu.ifms.projetoroboticaifms.util.SenhaUtil;
 
 @WebServlet("/estudante")
 @MultipartConfig
@@ -70,6 +71,12 @@ public class EstudanteController extends HttpServlet {
         case "excluir":
           apagarEstudante(request, response);
           break;
+        case "inativar":
+          alterarStatusEstudante(request, response, false);
+          break;
+        case "reativar":
+          alterarStatusEstudante(request, response, true);
+          break;
         case "admin-estudante":
           manutencaoEstudante(request, response);
           break;
@@ -83,11 +90,11 @@ public class EstudanteController extends HttpServlet {
           editarEstudante(request, response);
           break;
         case "detalhar":
-        	detalharEstudante(request, response);
-        	break;
+          detalharEstudante(request, response);
+          break;
         default:
-            response.sendRedirect(homeUrl);
-            break;
+          response.sendRedirect(homeUrl);
+          break;
       }
     } catch (Exception ex) {
       throw new ServletException(ex);
@@ -95,41 +102,49 @@ public class EstudanteController extends HttpServlet {
   }
 
   private void manutencaoEstudante(HttpServletRequest request, HttpServletResponse response)
-	      throws SQLException, ServletException, IOException {
+      throws SQLException, ServletException, IOException {
 
-	    // Aqui carrega 10 por página e monta os links da paginação com acao=admin-estudante
-	    carregarPaginaEstudantes(request, "admin-estudante", 10);
+    carregarPaginaEstudantes(request, "admin-estudante", 10);
 
-	    String path = request.getServletPath() + "/manutencao-estudante.jsp";
-	    RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-	    dispatcher.forward(request, response);
-	  }
+    RequestDispatcher dispatcher =
+        request.getRequestDispatcher("/WEB-INF/admin/estudante/manutencao-estudante.jsp");
+    dispatcher.forward(request, response);
+  }
 
-	  private void listarEstudantes(HttpServletRequest request, HttpServletResponse response)
-	      throws SQLException, ServletException, IOException {
+  private void listarEstudantes(HttpServletRequest request, HttpServletResponse response)
+      throws SQLException, ServletException, IOException {
 
-	    // Aqui carrega 6 por página e monta os links da paginação com acao=estudante
-	    carregarPaginaEstudantes(request, "estudante", 6);
+    carregarPaginaEstudantes(request, "estudante", 6);
 
-	    String path = request.getServletPath() + "/index.jsp";
-	    RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-	    dispatcher.forward(request, response);
-	  }
-	  
-	  
+    RequestDispatcher dispatcher = request.getRequestDispatcher("/estudante/index.jsp");
+    dispatcher.forward(request, response);
+  }
+
+  private void alterarStatusEstudante(
+      HttpServletRequest request, HttpServletResponse response, boolean ativo)
+      throws SQLException, IOException {
+    long id = Long.parseLong(request.getParameter("id"));
+    estudanteDAO.alterarStatus(id, ativo);
+
+    request
+        .getSession()
+        .setAttribute(
+            "mensagem", ativo ? "estudante.msg.reativado" : "estudante.msg.inativado");
+    response.sendRedirect(request.getContextPath() + "/estudante?acao=admin-estudante");
+  }
+
   private void apagarEstudante(HttpServletRequest request, HttpServletResponse response)
       throws IOException {
 
     try {
       long id = Long.parseLong(request.getParameter("id"));
-      System.out.println("id do estudante: " + id);
 
       Estudante estudante = new Estudante();
       estudante.setId(id);
 
       estudanteDAO.excluir(estudante);
 
-      request.getSession().setAttribute("mensagemSucesso", "Estudante excluído com sucesso!");
+      request.getSession().setAttribute("mensagem", "estudante.msg.excluido");
 
       String pathListagem = request.getContextPath() + "/estudante?acao=admin-estudante";
       response.sendRedirect(pathListagem);
@@ -146,74 +161,112 @@ public class EstudanteController extends HttpServlet {
       throws ServletException, IOException {
 
     RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/estudante/formulario-estudante.jsp");
+        request.getRequestDispatcher("/WEB-INF/admin/estudante/formulario-estudante.jsp");
 
     dispatcher.forward(request, response);
   }
 
   private void gravarEstudante(HttpServletRequest request, HttpServletResponse response)
-	      throws ServletException, IOException {
-	    String idStr = request.getParameter("id");
-	    String nome = request.getParameter("nome");
-	    String minibio = request.getParameter("minibio");
+      throws SQLException, ServletException, IOException {
+    String idStr = request.getParameter("id");
+    String nome = request.getParameter("nome");
+    String minibio = request.getParameter("minibio");
+    String email = request.getParameter("email");
+    String senhaInicial = request.getParameter("senha");
+    String ativoParam = request.getParameter("ativo");
 
-	    Estudante novoEstudante = new Estudante();
-	    novoEstudante.setNome(nome);
-	    novoEstudante.setMinibio(minibio);
+    boolean isEdicao = idStr != null && !idStr.trim().isEmpty();
+    Long id = isEdicao ? Long.parseLong(idStr) : null;
 
-	    Part filePart = request.getPart("foto");
-	    String caminhoParaBanco = null;
+    Estudante novoEstudante = new Estudante();
+    novoEstudante.setId(id);
+    novoEstudante.setNome(nome != null ? nome.trim() : null);
+    novoEstudante.setMinibio(minibio);
+    novoEstudante.setEmail(email != null ? email.trim().toLowerCase() : null);
+    novoEstudante.setAtivo(ativoParam == null || "true".equalsIgnoreCase(ativoParam));
 
-	    if (filePart != null && filePart.getSize() > 0) {
-	      String fileName =
-	          java.nio.file.Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
+    // Validação de e-mail obrigatório e único
+    if (novoEstudante.getEmail() == null || novoEstudante.getEmail().isBlank()) {
+      voltarFormularioComErro(request, response, novoEstudante, "estudante.msg.email.obrigatorio");
+      return;
+    }
 
-	      // Garante o separador correto entre a raiz do app e a pasta uploads
-	      java.io.File uploadDir = new java.io.File(getServletContext().getRealPath("/"), "uploads");
-	      if (!uploadDir.exists()) {
-	        uploadDir.mkdirs();
-	      }
+    if (estudanteDAO.existeEmail(novoEstudante.getEmail(), id)) {
+      voltarFormularioComErro(request, response, novoEstudante, "estudante.msg.email.duplicado");
+      return;
+    }
 
-	      java.io.File arquivoDestino = new java.io.File(uploadDir, fileName);
-	      filePart.write(arquivoDestino.getAbsolutePath());
+    if (!isEdicao) {
+    	  if (!SenhaUtil.isSenhaValida(senhaInicial)) {
+    	    voltarFormularioComErro(request, response, novoEstudante, "estudante.msg.senha.invalida");
+    	    return;
+    	  }
+    	  novoEstudante.setSenhaHash(SenhaUtil.gerarHash(senhaInicial));
+    	}
 
-	      caminhoParaBanco = "uploads/" + fileName;
-	    }
-	    
-	    String chaveMensagem;
-	    String chaveRedirecionamento;
+    Part filePart = request.getPart("foto");
+    String caminhoParaBanco = null;
 
-	    if (idStr == null || idStr.trim().isEmpty()) {
-	      novoEstudante.setFoto(caminhoParaBanco);
-	      try {
-	        Estudante estudanteGravado = estudanteDAO.inserirEstudante(novoEstudante);
-	        System.out.println("Estudante gravado com sucesso! ID: " + estudanteGravado.getId());
-	        chaveMensagem = "estudante.msg.cadastrado";
-	        chaveRedirecionamento = "/estudante?acao=criar";
-	      } catch (SQLException e) {
-	        throw new ServletException("Não foi possível gravar o estudante.", e);
-	      }
-	    } else {
-	      Long id = Long.parseLong(idStr);
-	      novoEstudante.setId(id);
-	      try {
-	        if (caminhoParaBanco == null) {
-	          Estudante estudanteAntigo = estudanteDAO.buscarEstudantePorId(id);
-	          novoEstudante.setFoto(estudanteAntigo.getFoto());
-	        } else {
-	          novoEstudante.setFoto(caminhoParaBanco);
-	        }
-	        estudanteDAO.atualizarEstudante(novoEstudante);
-	        chaveMensagem = "estudante.msg.atualizado";
-	        chaveRedirecionamento = "/estudante?acao=admin-estudante";
+    if (filePart != null && filePart.getSize() > 0) {
+      String fileName =
+          java.nio.file.Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
 
-	      } catch (SQLException e) {
-	        throw new ServletException("Não foi possível atualizar o estudante.", e);
-	      }
-	    }
-	    request.getSession().setAttribute("mensagem", chaveMensagem);
-	    response.sendRedirect(request.getContextPath() + chaveRedirecionamento);
-	}
+      java.io.File uploadDir = new java.io.File(getServletContext().getRealPath("/"), "uploads");
+      if (!uploadDir.exists()) {
+        uploadDir.mkdirs();
+      }
+
+      java.io.File arquivoDestino = new java.io.File(uploadDir, fileName);
+      filePart.write(arquivoDestino.getAbsolutePath());
+
+      caminhoParaBanco = "uploads/" + fileName;
+    }
+
+    String chaveMensagem;
+    String chaveRedirecionamento;
+
+    if (!isEdicao) {
+      novoEstudante.setFoto(caminhoParaBanco);
+      try {
+        estudanteDAO.inserirEstudante(novoEstudante);
+        chaveMensagem = "estudante.msg.cadastrado";
+        chaveRedirecionamento = "/estudante?acao=criar";
+      } catch (SQLException e) {
+        throw new ServletException("Não foi possível gravar o estudante.", e);
+      }
+    } else {
+      try {
+        Estudante estudanteAntigo = estudanteDAO.buscarEstudantePorId(id);
+        novoEstudante.setFoto(
+            caminhoParaBanco != null ? caminhoParaBanco : estudanteAntigo.getFoto());
+        if (ativoParam == null) {
+          novoEstudante.setAtivo(estudanteAntigo.isAtivo());
+        }
+
+        estudanteDAO.atualizarEstudante(novoEstudante);
+        chaveMensagem = "estudante.msg.atualizado";
+        chaveRedirecionamento = "/estudante?acao=admin-estudante";
+      } catch (SQLException e) {
+        throw new ServletException("Não foi possível atualizar o estudante.", e);
+      }
+    }
+
+    request.getSession().setAttribute("mensagem", chaveMensagem);
+    response.sendRedirect(request.getContextPath() + chaveRedirecionamento);
+  }
+
+  private void voltarFormularioComErro(
+      HttpServletRequest request,
+      HttpServletResponse response,
+      Estudante estudante,
+      String chaveErro)
+      throws ServletException, IOException {
+    request.setAttribute("erro", chaveErro);
+    request.setAttribute("estudante", estudante);
+    request
+        .getRequestDispatcher("/WEB-INF/admin/estudante/formulario-estudante.jsp")
+        .forward(request, response);
+  }
 
   private void editarEstudante(HttpServletRequest request, HttpServletResponse response)
       throws SQLException, ServletException, IOException {
@@ -221,85 +274,84 @@ public class EstudanteController extends HttpServlet {
     Estudante estudante = estudanteDAO.buscarEstudantePorId(id);
     request.setAttribute("estudante", estudante);
     RequestDispatcher dispatcher =
-        request.getRequestDispatcher("/estudante/formulario-estudante.jsp");
+        request.getRequestDispatcher("/WEB-INF/admin/estudante/formulario-estudante.jsp");
     dispatcher.forward(request, response);
   }
-  
+
   private void detalharEstudante(HttpServletRequest request, HttpServletResponse response)
-		    throws SQLException, ServletException, IOException {
-		  long id = Long.parseLong(request.getParameter("id"));
+      throws SQLException, ServletException, IOException {
+    long id = Long.parseLong(request.getParameter("id"));
 
-		  Estudante estudante = estudanteDAO.buscarEstudantePorId(id);
-		  List<Participacao> participacoes =
-		      (estudante != null) ? participacaoDAO.listarPorEstudante(id) : List.of();
+    Estudante estudante = estudanteDAO.buscarEstudantePorId(id);
+    List<Participacao> participacoes =
+        (estudante != null) ? participacaoDAO.listarPorEstudante(id) : List.of();
 
-		  request.setAttribute("estudante", estudante);
-		  request.setAttribute("listaParticipacoes", participacoes);
+    request.setAttribute("estudante", estudante);
+    request.setAttribute("listaParticipacoes", participacoes);
 
-		  RequestDispatcher dispatcher =
-		      request.getRequestDispatcher("/estudante/estudante-detalhe.jsp");
-		  dispatcher.forward(request, response);
-		}
-  
-  private void carregarPaginaEstudantes(HttpServletRequest request, String acaoAtual, int itensPorPagina)
-	      throws SQLException {
-	    int paginaAtual = 1;
-	    String paginaParam = request.getParameter("pagina");
-	    if (paginaParam != null && !paginaParam.isBlank()) {
-	      try {
-	        paginaAtual = Integer.parseInt(paginaParam);
-	      } catch (NumberFormatException e) {
-//	    	  retorna a pagina 1 caso o numero seja invalido.
-	        paginaAtual = 1;
-	      }
-	    }
+    RequestDispatcher dispatcher =
+        request.getRequestDispatcher("/estudante/estudante-detalhe.jsp");
+    dispatcher.forward(request, response);
+  }
 
-	    String busca = request.getParameter("busca");
-	    if (busca != null) {
-	      busca = busca.trim();
-	    }
+  private void carregarPaginaEstudantes(
+      HttpServletRequest request, String acaoAtual, int itensPorPagina) throws SQLException {
+    int paginaAtual = 1;
+    String paginaParam = request.getParameter("pagina");
+    if (paginaParam != null && !paginaParam.isBlank()) {
+      try {
+        paginaAtual = Integer.parseInt(paginaParam);
+      } catch (NumberFormatException e) {
+        paginaAtual = 1;
+      }
+    }
 
-	    Long periodoId = null;
-	    String periodoParam = request.getParameter("periodoId");
-	    if (periodoParam != null && !periodoParam.isBlank()) {
-	      try {
-	        periodoId = Long.parseLong(periodoParam);
-	      } catch (NumberFormatException e) {
-	        periodoId = null;
-	      }
-	    }
+    String busca = request.getParameter("busca");
+    if (busca != null) {
+      busca = busca.trim();
+    }
 
-	    int totalRegistros = estudanteDAO.contarTotal(busca, periodoId);
-	    int totalPaginas = (int) Math.ceil((double) totalRegistros / itensPorPagina);
+    Long periodoId = null;
+    String periodoParam = request.getParameter("periodoId");
+    if (periodoParam != null && !periodoParam.isBlank()) {
+      try {
+        periodoId = Long.parseLong(periodoParam);
+      } catch (NumberFormatException e) {
+        periodoId = null;
+      }
+    }
 
-	    if (paginaAtual < 1) {
-	      paginaAtual = 1;
-	    } else if (totalPaginas > 0 && paginaAtual > totalPaginas) {
-	      paginaAtual = totalPaginas;
-	    }
+    int totalRegistros = estudanteDAO.contarTotal(busca, periodoId);
+    int totalPaginas = (int) Math.ceil((double) totalRegistros / itensPorPagina);
 
-	    int offset = (paginaAtual - 1) * itensPorPagina;
-	    List<Estudante> estudantes = estudanteDAO.filtrarPaginado(busca, periodoId, itensPorPagina, offset);
+    if (paginaAtual < 1) {
+      paginaAtual = 1;
+    } else if (totalPaginas > 0 && paginaAtual > totalPaginas) {
+      paginaAtual = totalPaginas;
+    }
 
-	    // Monta a URL base preservando os filtros ativos para o <t:paginacao>
-	    StringBuilder urlPaginacao = new StringBuilder("/estudante?acao=").append(acaoAtual);
-	    if (busca != null && !busca.isEmpty()) {
-	      urlPaginacao.append("&busca=")
-	      //não quebra em caso de acentuação ou caracteres especiais.
-	          .append(java.net.URLEncoder.encode(busca, java.nio.charset.StandardCharsets.UTF_8));
-	    }
-	    if (periodoId != null && periodoId > 0) {
-	      urlPaginacao.append("&periodoId=").append(periodoId);
-	    }
+    int offset = (paginaAtual - 1) * itensPorPagina;
+    List<Estudante> estudantes =
+        estudanteDAO.filtrarPaginado(busca, periodoId, itensPorPagina, offset);
 
-	    List<PeriodoLetivo> periodos = periodoLetivoDAO.listarTodos();
+    StringBuilder urlPaginacao = new StringBuilder("/estudante?acao=").append(acaoAtual);
+    if (busca != null && !busca.isEmpty()) {
+      urlPaginacao
+          .append("&busca=")
+          .append(java.net.URLEncoder.encode(busca, java.nio.charset.StandardCharsets.UTF_8));
+    }
+    if (periodoId != null && periodoId > 0) {
+      urlPaginacao.append("&periodoId=").append(periodoId);
+    }
 
-	    request.setAttribute("listaEstudantes", estudantes);
-	    request.setAttribute("listaPeriodos", periodos);
-	    request.setAttribute("busca", busca);
-	    request.setAttribute("periodoId", periodoId);
-	    request.setAttribute("paginaAtual", paginaAtual);
-	    request.setAttribute("totalPaginas", totalPaginas);
-	    request.setAttribute("urlPaginacao", urlPaginacao.toString());
-	  }
+    List<PeriodoLetivo> periodos = periodoLetivoDAO.listarTodos();
+
+    request.setAttribute("listaEstudantes", estudantes);
+    request.setAttribute("listaPeriodos", periodos);
+    request.setAttribute("busca", busca);
+    request.setAttribute("periodoId", periodoId);
+    request.setAttribute("paginaAtual", paginaAtual);
+    request.setAttribute("totalPaginas", totalPaginas);
+    request.setAttribute("urlPaginacao", urlPaginacao.toString());
+  }
 }

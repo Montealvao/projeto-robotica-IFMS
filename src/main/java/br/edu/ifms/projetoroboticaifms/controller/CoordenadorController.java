@@ -12,12 +12,14 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import javax.servlet.http.Part;
 
 import br.edu.ifms.projetoroboticaifms.dao.AtividadeDAO;
 import br.edu.ifms.projetoroboticaifms.dao.CoordenadorDAO;
 import br.edu.ifms.projetoroboticaifms.model.Atividade;
 import br.edu.ifms.projetoroboticaifms.model.Coordenador;
+import br.edu.ifms.projetoroboticaifms.util.SenhaUtil;
 
 @WebServlet("/coordenador")
 @MultipartConfig
@@ -67,6 +69,12 @@ public class CoordenadorController extends HttpServlet {
 			case "excluir":
 				apagarCoordenador(request, response);
 				break;
+			case "inativar":
+				alterarStatusCoordenador(request, response, false);
+				break;
+			case "reativar":
+				alterarStatusCoordenador(request, response, true);
+				break;
 			case "admin-coordenador":
 				manutencaoCoordenador(request, response);
 				break;
@@ -82,6 +90,9 @@ public class CoordenadorController extends HttpServlet {
 			case "detalhar":
 				detalharCoordenador(request, response);
 				break;
+			case "painel":
+				carregarPainelAdm(request, response);
+				break;
 			default:
 				response.sendRedirect(homeUrl);
 				break;
@@ -94,64 +105,116 @@ public class CoordenadorController extends HttpServlet {
 	private void manutencaoCoordenador(HttpServletRequest request, HttpServletResponse response)
 			throws SQLException, ServletException, IOException {
 
-		// Aqui carrega 10 por página e monta os links da paginação com
-		// acao=admin-coordenador
 		carregarPaginaCoordenadores(request, "admin-coordenador", 10);
 
-		String path = request.getServletPath() + "/manutencao-coordenador.jsp";
-		RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+		RequestDispatcher dispatcher = request
+				.getRequestDispatcher("/WEB-INF/admin/coordenador/manutencao-coordenador.jsp");
 		dispatcher.forward(request, response);
+	}
+
+	private void carregarPainelAdm(HttpServletRequest request, HttpServletResponse response)
+			throws SQLException, ServletException, IOException {
+		request.getRequestDispatcher("/WEB-INF/admin/gerenciamento.jsp").forward(request, response);
 	}
 
 	private void listarCoordenadores(HttpServletRequest request, HttpServletResponse response)
 			throws SQLException, ServletException, IOException {
 		carregarPaginaCoordenadores(request, "coordenador", 6);
 
-		String path = request.getServletPath() + "/index.jsp";
-		RequestDispatcher dispatcher = request.getRequestDispatcher(path);
+		RequestDispatcher dispatcher = request.getRequestDispatcher("/coordenador/index.jsp");
 		dispatcher.forward(request, response);
 	}
 
-	private void apagarCoordenador(HttpServletRequest request, HttpServletResponse response) throws IOException {
+	private void alterarStatusCoordenador(HttpServletRequest request, HttpServletResponse response, boolean ativo)
+			throws SQLException, IOException {
+		long id = Long.parseLong(request.getParameter("id"));
+		HttpSession sessao = request.getSession(false);
+		Long coordenadorLogadoId = (sessao != null && sessao.getAttribute("coordenadorId") instanceof Long)
+				? (Long) sessao.getAttribute("coordenadorId")
+				: null;
+
+		if (!ativo && coordenadorLogadoId != null && coordenadorLogadoId.equals(id)) {
+			request.getSession().setAttribute("erro", "coordenador.msg.erro.autoInativacao");
+			response.sendRedirect(request.getContextPath() + "/coordenador?acao=admin-coordenador");
+			return;
+		}
+
+		coordenadorDAO.alterarStatus(id, ativo);
+		request.getSession().setAttribute("mensagem",
+				ativo ? "coordenador.msg.reativado" : "coordenador.msg.inativado");
+		response.sendRedirect(request.getContextPath() + "/coordenador?acao=admin-coordenador");
+	}
+
+	private void apagarCoordenador(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+		long id = Long.parseLong(request.getParameter("id"));
+
+		Coordenador coordenador = new Coordenador();
+		coordenador.setId(id);
 
 		try {
-			long id = Long.parseLong(request.getParameter("id"));
-			System.out.println("id do coordenador: " + id);
-
-			Coordenador coordenador = new Coordenador();
-			coordenador.setId(id);
-
 			coordenadorDAO.excluir(coordenador);
-
-			request.getSession().setAttribute("mensagemSucesso", "Coordenador excluído com sucesso!");
-
-			String pathListagem = request.getContextPath() + "/coordenador?acao=admin-coordenador";
-			response.sendRedirect(pathListagem);
-
+			request.getSession().setAttribute("mensagem", "coordenador.msg.excluido");
 		} catch (SQLException e) {
-			getServletContext().log("Erro ao apagar coordenador", e);
-
-			response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Não foi possível apagar o coordenador.");
+			if (isErroIntegridade(e)) {
+				request.getSession().setAttribute("erro", "coordenador.msg.erro.integridade");
+			} else {
+				throw new ServletException("Não foi possível apagar o coordenador.", e);
+			}
 		}
+
+		response.sendRedirect(request.getContextPath() + "/coordenador?acao=admin-coordenador");
 	}
 
 	private void criarCoordenador(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-		RequestDispatcher dispatcher = request.getRequestDispatcher("/coordenador/formulario-coordenador.jsp");
-
+		RequestDispatcher dispatcher = request
+				.getRequestDispatcher("/WEB-INF/admin/coordenador/formulario-coordenador.jsp");
 		dispatcher.forward(request, response);
 	}
 
 	private void gravarCoordenador(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
+			throws SQLException, ServletException, IOException {
 		String idStr = request.getParameter("id");
 		String nome = request.getParameter("nome");
 		String minibio = request.getParameter("minibio");
+		String email = request.getParameter("email");
+		String senhaInicial = request.getParameter("senha");
+		String ativoParam = request.getParameter("ativo");
+
+		boolean isEdicao = idStr != null && !idStr.trim().isEmpty();
+		Long id = isEdicao ? Long.parseLong(idStr) : null;
 
 		Coordenador novoCoordenador = new Coordenador();
-		novoCoordenador.setNome(nome);
+		novoCoordenador.setId(id);
+		novoCoordenador.setNome(nome != null ? nome.trim() : null);
 		novoCoordenador.setMinibio(minibio);
+		novoCoordenador.setEmail(email != null ? email.trim().toLowerCase() : null);
+		novoCoordenador.setAtivo(ativoParam == null || "true".equalsIgnoreCase(ativoParam));
+
+		if (novoCoordenador.getNome() == null || novoCoordenador.getNome().isBlank()) {
+			voltarFormularioComErro(request, response, novoCoordenador, "coordenador.msg.nome.obrigatorio");
+			return;
+		}
+
+		if (novoCoordenador.getEmail() == null || novoCoordenador.getEmail().isBlank()) {
+			voltarFormularioComErro(request, response, novoCoordenador, "coordenador.msg.email.obrigatorio");
+			return;
+		}
+
+		if (coordenadorDAO.existeEmail(novoCoordenador.getEmail(), id)) {
+			voltarFormularioComErro(request, response, novoCoordenador, "coordenador.msg.email.duplicado");
+			return;
+		}
+
+		if (!isEdicao) {
+			if (!SenhaUtil.isSenhaValida(senhaInicial)) {
+				voltarFormularioComErro(request, response, novoCoordenador, "coordenador.msg.senha.invalida");
+				return;
+			}
+			novoCoordenador.setSenhaHash(SenhaUtil.gerarHash(senhaInicial));
+		}
 
 		Part filePart = request.getPart("foto");
 		String caminhoParaBanco = null;
@@ -159,7 +222,6 @@ public class CoordenadorController extends HttpServlet {
 		if (filePart != null && filePart.getSize() > 0) {
 			String fileName = java.nio.file.Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
 
-			// Garante o separador correto entre a raiz do app e a pasta uploads
 			java.io.File uploadDir = new java.io.File(getServletContext().getRealPath("/"), "uploads");
 			if (!uploadDir.exists()) {
 				uploadDir.mkdirs();
@@ -174,36 +236,50 @@ public class CoordenadorController extends HttpServlet {
 		String chaveMensagem;
 		String chaveRedirecionamento;
 
-		if (idStr == null || idStr.trim().isEmpty()) {
+		if (!isEdicao) {
 			novoCoordenador.setFoto(caminhoParaBanco);
 			try {
-				Coordenador coordenadorGravado = coordenadorDAO.inserirCoordenador(novoCoordenador);
-				System.out.println("Coordenador gravado com sucesso! ID: " + coordenadorGravado.getId());
+				coordenadorDAO.inserirCoordenador(novoCoordenador);
 				chaveMensagem = "coordenador.msg.cadastrado";
 				chaveRedirecionamento = "/coordenador?acao=criar";
 			} catch (SQLException e) {
 				throw new ServletException("Não foi possível gravar o coordenador.", e);
 			}
 		} else {
-			Long id = Long.parseLong(idStr);
-			novoCoordenador.setId(id);
 			try {
-				if (caminhoParaBanco == null) {
-					Coordenador coordenadorAntigo = coordenadorDAO.buscarCoordenadorPorId(id);
-					novoCoordenador.setFoto(coordenadorAntigo.getFoto());
-				} else {
-					novoCoordenador.setFoto(caminhoParaBanco);
+				Coordenador coordenadorAntigo = coordenadorDAO.buscarCoordenadorPorId(id);
+				novoCoordenador.setFoto(caminhoParaBanco != null ? caminhoParaBanco : coordenadorAntigo.getFoto());
+				if (ativoParam == null) {
+					novoCoordenador.setAtivo(coordenadorAntigo.isAtivo());
 				}
+
+				HttpSession sessao = request.getSession(false);
+				Long coordenadorLogadoId = (sessao != null && sessao.getAttribute("coordenadorId") instanceof Long)
+						? (Long) sessao.getAttribute("coordenadorId")
+						: null;
+				if (!novoCoordenador.isAtivo() && coordenadorLogadoId != null && coordenadorLogadoId.equals(id)) {
+					voltarFormularioComErro(request, response, novoCoordenador, "coordenador.msg.erro.autoInativacao");
+					return;
+				}
+
 				coordenadorDAO.atualizarCoordenador(novoCoordenador);
 				chaveMensagem = "coordenador.msg.atualizado";
-				chaveRedirecionamento = "/coordenador?acao=coordenador";
-
+				chaveRedirecionamento = "/coordenador?acao=admin-coordenador";
 			} catch (SQLException e) {
 				throw new ServletException("Não foi possível atualizar o coordenador.", e);
 			}
 		}
+
 		request.getSession().setAttribute("mensagem", chaveMensagem);
 		response.sendRedirect(request.getContextPath() + chaveRedirecionamento);
+	}
+
+	private void voltarFormularioComErro(HttpServletRequest request, HttpServletResponse response,
+			Coordenador coordenador, String chaveErro) throws ServletException, IOException {
+		request.setAttribute("erro", chaveErro);
+		request.setAttribute("coordenador", coordenador);
+		request.getRequestDispatcher("/WEB-INF/admin/coordenador/formulario-coordenador.jsp").forward(request,
+				response);
 	}
 
 	private void editarCoordenador(HttpServletRequest request, HttpServletResponse response)
@@ -211,7 +287,8 @@ public class CoordenadorController extends HttpServlet {
 		long id = Long.parseLong(request.getParameter("id"));
 		Coordenador coordenador = coordenadorDAO.buscarCoordenadorPorId(id);
 		request.setAttribute("coordenador", coordenador);
-		RequestDispatcher dispatcher = request.getRequestDispatcher("/coordenador/formulario-coordenador.jsp");
+		RequestDispatcher dispatcher = request
+				.getRequestDispatcher("/WEB-INF/admin/coordenador/formulario-coordenador.jsp");
 		dispatcher.forward(request, response);
 	}
 
@@ -229,6 +306,28 @@ public class CoordenadorController extends HttpServlet {
 		dispatcher.forward(request, response);
 	}
 
+	private boolean isErroIntegridade(Throwable throwable) {
+		Throwable atual = throwable;
+		while (atual != null) {
+			if (atual instanceof SQLException) {
+				String sqlState = ((SQLException) atual).getSQLState();
+				if (sqlState != null && sqlState.startsWith("23")) {
+					return true;
+				}
+			}
+			String msg = atual.getMessage();
+			if (msg != null) {
+				String msgLower = msg.toLowerCase();
+				if (msgLower.contains("foreign key constraint") || msgLower.contains("violates restrict")
+						|| msgLower.contains("fk_atividade_coordenador")) {
+					return true;
+				}
+			}
+			atual = atual.getCause();
+		}
+		return false;
+	}
+
 	private void carregarPaginaCoordenadores(HttpServletRequest request, String acaoAtual, int itensPorPagina)
 			throws SQLException {
 		int paginaAtual = 1;
@@ -237,7 +336,6 @@ public class CoordenadorController extends HttpServlet {
 			try {
 				paginaAtual = Integer.parseInt(paginaParam);
 			} catch (NumberFormatException e) {
-//	    	  retorna a pagina 1 caso o numero seja invalido.
 				paginaAtual = 1;
 			}
 		}
@@ -269,22 +367,16 @@ public class CoordenadorController extends HttpServlet {
 		int offset = (paginaAtual - 1) * itensPorPagina;
 		List<Coordenador> coordenadores = coordenadorDAO.filtrarPaginado(busca, periodoId, itensPorPagina, offset);
 
-		// Monta a URL base preservando os filtros ativos para o <t:paginacao>
 		StringBuilder urlPaginacao = new StringBuilder("/coordenador?acao=").append(acaoAtual);
 		if (busca != null && !busca.isEmpty()) {
 			urlPaginacao.append("&busca=")
-					// não quebra em caso de acentuação ou caracteres especiais.
 					.append(java.net.URLEncoder.encode(busca, java.nio.charset.StandardCharsets.UTF_8));
 		}
 		if (periodoId != null && periodoId > 0) {
 			urlPaginacao.append("&periodoId=").append(periodoId);
 		}
 
-		// Carrega os períodos cadastrados para popular o <select>
-//	    List<Periodo> periodos = periodoDAO.listarTodos();
-
 		request.setAttribute("listaCoordenadores", coordenadores);
-//	    request.setAttribute("listaPeriodos", periodos);
 		request.setAttribute("busca", busca);
 		request.setAttribute("periodoId", periodoId);
 		request.setAttribute("paginaAtual", paginaAtual);
