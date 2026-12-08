@@ -12,6 +12,7 @@ public class Atividade {
 	private Date dataFim;
 	private String situacao;
 	private Long coordenadorId;
+	private String foto;
 
 	private String periodosDescricao;
 
@@ -45,6 +46,14 @@ public class Atividade {
 		this.dataFim = dataFim;
 		this.situacao = situacao;
 		this.coordenadorId = coordenadorId;
+	}
+	
+	public String getFoto() {
+	    return foto;
+	}
+
+	public void setFoto(String foto) {
+	    this.foto = foto;
 	}
 
 	public String getPeriodosDescricao() {

@@ -135,64 +135,36 @@
 
 	<!-- ================= DESTAQUES: ATIVIDADES ================= -->
 	<section class="block alt">
-		<div class="container">
-			<div
-				class="d-flex justify-content-between align-items-end flex-wrap gap-2">
-				<div>
-					<span class="sec-label"><fmt:message
-							key="sec.destaque.label" /></span>
-					<h2 class="sec-title">
-						<fmt:message key="sec.destaque.titulo" />
-					</h2>
-				</div>
-				<a
-					href="${pageContext.request.contextPath}/atividade?acao=atividade"
-					class="mb-3"><fmt:message key="btn.ver.todas" /> <i
-					class="fa-solid fa-arrow-right ms-1"></i></a>
+	<div class="container">
+		<div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+			<div>
+				<span class="sec-label"><fmt:message key="sec.destaque.label" /></span>
+				<h2 class="sec-title">
+					<fmt:message key="sec.destaque.titulo" />
+				</h2>
 			</div>
-
-			<c:choose>
-				<c:when test="${not empty atividadesDestaque}">
-					<div class="row g-4 mt-1">
-						<c:forEach var="ativ" items="${atividadesDestaque}">
-							<div class="col-md-6">
-								<div class="tcard h-100 d-flex flex-column">
-									<t:badgesAtividade tipo="${ativ.tipo}"
-										situacao="${ativ.situacao}"
-										classeContainer="d-flex justify-content-between mb-2" />
-
-									<h3>
-										<c:out value="${ativ.titulo}" />
-									</h3>
-									<p class="clamp-3">
-										<c:out value="${ativ.descricao}" />
-									</p>
-
-									<div class="mt-auto">
-										<hr style="border-color: var(- -line); opacity: 1">
-										<div class="d-flex justify-content-between small text-muted-2">
-											<span> <i class="fa-regular fa-calendar me-1"></i> <c:out
-													value="${not empty ativ.periodosDescricao ? ativ.periodosDescricao : '—'}" />
-											</span> <a
-												href="${pageContext.request.contextPath}/atividade?acao=detalhar&id=${ativ.id}">
-												<fmt:message key="btn.detalhes" /> <i
-												class="fa-solid fa-arrow-right"></i>
-											</a>
-										</div>
-									</div>
-								</div>
-							</div>
-						</c:forEach>
-					</div>
-				</c:when>
-				<c:otherwise>
-					<div class="mt-3">
-						<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
-					</div>
-				</c:otherwise>
-			</c:choose>
+			<a href="${pageContext.request.contextPath}/atividade?acao=atividade" class="mb-3">
+				<fmt:message key="btn.ver.todas" />
+				<i class="fa-solid fa-arrow-right ms-1"></i>
+			</a>
 		</div>
-	</section>
+
+		<c:choose>
+			<c:when test="${not empty atividadesDestaque}">
+				<div class="row g-4 mt-2">
+					<c:forEach var="ativ" items="${atividadesDestaque}">
+						<t:cardAtividade atividade="${ativ}" />
+					</c:forEach>
+				</div>
+			</c:when>
+			<c:otherwise>
+				<div class="mt-3">
+					<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
+				</div>
+			</c:otherwise>
+		</c:choose>
+	</div>
+</section>
 
 	<!-- ================= CONQUISTA + LINHA DO TEMPO ================= -->
 	<section class="block">
@@ -207,30 +179,43 @@
 
 					<c:choose>
 						<c:when test="${not empty conquistaDestaque}">
-							<div class="achievement mt-4">
-								<div class="d-flex gap-3 align-items-start">
-									<div class="trophy">
-										<i class="fa-solid fa-trophy"></i>
-									</div>
-									<div>
-										<span class="badge badge-status px-2 py-1 mb-2"> <c:choose>
-												<c:when test="${not empty conquistaDestaque.data}">
-													<fmt:formatDate value="${conquistaDestaque.data}"
-														pattern="yyyy" />
-												</c:when>
-												<c:otherwise>—</c:otherwise>
-											</c:choose>
-										</span>
-										<h3 class="h5 text-white">
-											<a
-												href="${pageContext.request.contextPath}/conquista?acao=detalhar&id=${conquistaDestaque.id}"
-												class="text-white text-decoration-none"> <c:out
-													value="${conquistaDestaque.titulo}" />
-											</a>
-										</h3>
-										<p class="text-muted-2 mb-0">
-											<c:out value="${conquistaDestaque.descricao}" />
-										</p>
+							<div class="achievement mt-4 overflow-hidden p-0">
+								<c:if test="${not empty conquistaDestaque.foto}">
+									<a
+										href="${pageContext.request.contextPath}/conquista?acao=conquista"
+										class="d-block"> <img
+										src="${pageContext.request.contextPath}/${conquistaDestaque.foto}"
+										alt="<c:out value='${conquistaDestaque.titulo}' />"
+										class="w-100"
+										style="height: 210px; object-fit: cover; border-bottom: 1px solid var(--line);" />
+									</a>
+								</c:if>
+
+								<div class="p-4">
+									<div class="d-flex gap-3 align-items-start">
+										<div class="trophy">
+											<i class="fa-solid fa-trophy"></i>
+										</div>
+										<div>
+											<span class="badge badge-status px-2 py-1 mb-2"> <c:choose>
+													<c:when test="${not empty conquistaDestaque.data}">
+														<fmt:formatDate value="${conquistaDestaque.data}"
+															pattern="yyyy" />
+													</c:when>
+													<c:otherwise>—</c:otherwise>
+												</c:choose>
+											</span>
+											<h3 class="h5 text-white">
+												<a
+													href="${pageContext.request.contextPath}/conquista?acao=detalhar&id=${conquistaDestaque.id}"
+													class="text-white text-decoration-none"> <c:out
+														value="${conquistaDestaque.titulo}" />
+												</a>
+											</h3>
+											<p class="text-muted-2 mb-0">
+												<c:out value="${conquistaDestaque.descricao}" />
+											</p>
+										</div>
 									</div>
 								</div>
 							</div>

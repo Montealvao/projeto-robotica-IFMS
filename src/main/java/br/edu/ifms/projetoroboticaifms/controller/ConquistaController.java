@@ -1,16 +1,20 @@
 package br.edu.ifms.projetoroboticaifms.controller;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.sql.Date;
 import java.sql.SQLException;
 import java.util.List;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
+import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.Part;
 
 import br.edu.ifms.projetoroboticaifms.dao.AtividadeDAO;
 import br.edu.ifms.projetoroboticaifms.dao.ConquistaDAO;
@@ -18,6 +22,7 @@ import br.edu.ifms.projetoroboticaifms.model.Atividade;
 import br.edu.ifms.projetoroboticaifms.model.Conquista;
 
 @WebServlet("/conquista")
+@MultipartConfig
 public class ConquistaController extends HttpServlet {
   private static final long serialVersionUID = 1L;
 
@@ -140,6 +145,29 @@ public class ConquistaController extends HttpServlet {
     dispatcher.forward(request, response);
   }
 
+  private String salvarFotoUpload(HttpServletRequest request) throws IOException, ServletException {
+    Part filePart = request.getPart("foto");
+    if (filePart == null || filePart.getSize() == 0) {
+      return null;
+    }
+
+    String submittedFileName = filePart.getSubmittedFileName();
+    if (submittedFileName == null || submittedFileName.isBlank()) {
+      return null;
+    }
+
+    String fileName = Paths.get(submittedFileName).getFileName().toString();
+    File uploadDir = new File(getServletContext().getRealPath("/"), "uploads");
+    if (!uploadDir.exists()) {
+      uploadDir.mkdirs();
+    }
+
+    File arquivoDestino = new File(uploadDir, fileName);
+    filePart.write(arquivoDestino.getAbsolutePath());
+
+    return "uploads/" + fileName;
+  }
+
   private void gravarConquista(HttpServletRequest request, HttpServletResponse response)
       throws SQLException, ServletException, IOException {
     String idStr = request.getParameter("id");
@@ -148,10 +176,11 @@ public class ConquistaController extends HttpServlet {
     String dataStr = request.getParameter("data");
     String atividadeIdStr = request.getParameter("atividadeId");
 
+    boolean isEdicao = idStr != null && !idStr.trim().isEmpty();
+    Long id = isEdicao ? Long.parseLong(idStr) : null;
+
     Conquista conquista = new Conquista();
-    if (idStr != null && !idStr.trim().isEmpty()) {
-      conquista.setId(Long.parseLong(idStr));
-    }
+    conquista.setId(id);
     conquista.setTitulo(titulo != null ? titulo.trim() : null);
     conquista.setDescricao(descricao);
 
@@ -167,6 +196,9 @@ public class ConquistaController extends HttpServlet {
         || conquista.getTitulo().isBlank()
         || conquista.getAtividadeId() == null
         || conquista.getAtividadeId() <= 0) {
+      if (isEdicao) {
+        conquista.setFoto(request.getParameter("fotoAtual"));
+      }
       request.setAttribute("erro", "conquista.msg.campos.obrigatorios");
       request.setAttribute("conquista", conquista);
       carregarAtividades(request);
@@ -176,10 +208,13 @@ public class ConquistaController extends HttpServlet {
       return;
     }
 
+    String caminhoParaBanco = salvarFotoUpload(request);
+
     String chaveMensagem;
     String chaveRedirecionamento;
 
-    if (idStr == null || idStr.trim().isEmpty()) {
+    if (!isEdicao) {
+      conquista.setFoto(caminhoParaBanco);
       try {
         conquistaDAO.inserirConquista(conquista);
         chaveMensagem = "conquista.msg.cadastrado";
@@ -189,6 +224,11 @@ public class ConquistaController extends HttpServlet {
       }
     } else {
       try {
+        Conquista conquistaAntiga = conquistaDAO.buscarConquistaPorId(id);
+        String fotoAntiga =
+            conquistaAntiga != null ? conquistaAntiga.getFoto() : request.getParameter("fotoAtual");
+        conquista.setFoto(caminhoParaBanco != null ? caminhoParaBanco : fotoAntiga);
+
         conquistaDAO.atualizarConquista(conquista);
         chaveMensagem = "conquista.msg.atualizado";
         chaveRedirecionamento = "/conquista?acao=admin-conquista";

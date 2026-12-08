@@ -36,7 +36,7 @@ public class AtividadeDAO {
 		List<Object> parametros = new ArrayList<>();
 
 		StringBuilder sql = new StringBuilder(
-				"SELECT DISTINCT a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, "
+				"SELECT DISTINCT a.id, a.titulo, a.tipo, a.descricao, a.foto, a.data_inicio, a.data_fim, "
 						+ "a.situacao, a.coordenador_id, c.nome AS coordenador_nome " + "FROM atividade a "
 						+ "LEFT JOIN coordenador c ON c.id = a.coordenador_id ");
 
@@ -61,6 +61,7 @@ public class AtividadeDAO {
 					atividade.setTitulo(resultSet.getString("titulo"));
 					atividade.setTipo(resultSet.getString("tipo"));
 					atividade.setDescricao(resultSet.getString("descricao"));
+					atividade.setFoto(resultSet.getString("foto"));
 					atividade.setDataInicio(resultSet.getDate("data_inicio"));
 					atividade.setDataFim(resultSet.getDate("data_fim"));
 					atividade.setSituacao(resultSet.getString("situacao"));
@@ -75,57 +76,57 @@ public class AtividadeDAO {
 
 		return atividades;
 	}
-	
+
 	public List<Atividade> listarLinhaTempo(int limite) throws SQLException {
-	    List<Atividade> atividades = new ArrayList<>();
-	    String sql =
-	        "SELECT a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, "
-	            + "a.situacao, a.coordenador_id, "
-	            + "STRING_AGG(pl.ano || ' / ' || pl.semestre, ' · ' ORDER BY pl.ano ASC, pl.semestre ASC) AS periodos_descricao "
-	            + "FROM atividade a "
-	            + "LEFT JOIN atividade_periodo ap ON ap.atividade_id = a.id "
-	            + "LEFT JOIN periodo_letivo pl ON pl.id = ap.periodo_id "
-	            + "GROUP BY a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, "
-	            + "a.situacao, a.coordenador_id "
-	            + "ORDER BY a.data_inicio ASC NULLS LAST, a.id ASC "
-	            + "LIMIT ?";
+		List<Atividade> atividades = new ArrayList<>();
+		String sql = "SELECT a.id, a.titulo, a.tipo, a.descricao, a.foto, a.data_inicio, a.data_fim, "
+				+ "a.situacao, a.coordenador_id, "
+				+ "STRING_AGG(pl.ano || ' / ' || pl.semestre, ' · ' ORDER BY pl.ano ASC, pl.semestre ASC) AS periodos_descricao "
+				+ "FROM atividade a "
+				+ "LEFT JOIN atividade_periodo ap ON ap.atividade_id = a.id "
+				+ "LEFT JOIN periodo_letivo pl ON pl.id = ap.periodo_id "
+				+ "GROUP BY a.id, a.titulo, a.tipo, a.descricao, a.foto, a.data_inicio, a.data_fim, "
+				+ "a.situacao, a.coordenador_id "
+				+ "ORDER BY a.data_inicio ASC NULLS LAST, a.id ASC "
+				+ "LIMIT ?";
 
-	    conectar();
+		conectar();
 
-	    try (PreparedStatement statement = connection.prepareStatement(sql)) {
-	      statement.setInt(1, limite);
+		try (PreparedStatement statement = connection.prepareStatement(sql)) {
+			statement.setInt(1, limite);
 
-	      try (ResultSet resultSet = statement.executeQuery()) {
-	        while (resultSet.next()) {
-	          Atividade atividade = new Atividade();
-	          atividade.setId(resultSet.getLong("id"));
-	          atividade.setTitulo(resultSet.getString("titulo"));
-	          atividade.setTipo(resultSet.getString("tipo"));
-	          atividade.setDescricao(resultSet.getString("descricao"));
-	          atividade.setDataInicio(resultSet.getDate("data_inicio"));
-	          atividade.setDataFim(resultSet.getDate("data_fim"));
-	          atividade.setSituacao(resultSet.getString("situacao"));
-	          atividade.setCoordenadorId(resultSet.getLong("coordenador_id"));
-	          atividade.setPeriodosDescricao(resultSet.getString("periodos_descricao"));
-	          atividades.add(atividade);
-	        }
-	      }
-	    } finally {
-	      desconectar();
-	    }
+			try (ResultSet resultSet = statement.executeQuery()) {
+				while (resultSet.next()) {
+					Atividade atividade = new Atividade();
+					atividade.setId(resultSet.getLong("id"));
+					atividade.setTitulo(resultSet.getString("titulo"));
+					atividade.setTipo(resultSet.getString("tipo"));
+					atividade.setDescricao(resultSet.getString("descricao"));
+					atividade.setFoto(resultSet.getString("foto"));
+					atividade.setDataInicio(resultSet.getDate("data_inicio"));
+					atividade.setDataFim(resultSet.getDate("data_fim"));
+					atividade.setSituacao(resultSet.getString("situacao"));
+					atividade.setCoordenadorId(resultSet.getLong("coordenador_id"));
+					atividade.setPeriodosDescricao(resultSet.getString("periodos_descricao"));
+					atividades.add(atividade);
+				}
+			}
+		} finally {
+			desconectar();
+		}
 
-	    return atividades;
-	  }
+		return atividades;
+	}
 
 	public List<Atividade> listarRecentes(int limite) throws SQLException {
 		List<Atividade> atividades = new ArrayList<>();
-		String sql = "SELECT a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, "
+		String sql = "SELECT a.id, a.titulo, a.tipo, a.descricao, a.foto, a.data_inicio, a.data_fim, "
 				+ "a.situacao, a.coordenador_id, c.nome AS coordenador_nome, "
 				+ "STRING_AGG(pl.ano || '/' || pl.semestre, ' · ' ORDER BY pl.ano ASC, pl.semestre ASC) AS periodos_descricao "
 				+ "FROM atividade a " + "LEFT JOIN coordenador c ON c.id = a.coordenador_id "
 				+ "LEFT JOIN atividade_periodo ap ON ap.atividade_id = a.id "
 				+ "LEFT JOIN periodo_letivo pl ON pl.id = ap.periodo_id "
-				+ "GROUP BY a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, "
+				+ "GROUP BY a.id, a.titulo, a.tipo, a.descricao, a.foto, a.data_inicio, a.data_fim, "
 				+ "a.situacao, a.coordenador_id, c.nome " + "ORDER BY a.id DESC " + "LIMIT ?";
 
 		conectar();
@@ -140,6 +141,7 @@ public class AtividadeDAO {
 					atividade.setTitulo(resultSet.getString("titulo"));
 					atividade.setTipo(resultSet.getString("tipo"));
 					atividade.setDescricao(resultSet.getString("descricao"));
+					atividade.setFoto(resultSet.getString("foto"));
 					atividade.setDataInicio(resultSet.getDate("data_inicio"));
 					atividade.setDataFim(resultSet.getDate("data_fim"));
 					atividade.setSituacao(resultSet.getString("situacao"));
@@ -158,12 +160,12 @@ public class AtividadeDAO {
 
 	public List<Atividade> listarPorCoordenador(long coordenadorId) throws SQLException {
 		List<Atividade> atividades = new ArrayList<>();
-		String sql = "SELECT a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, "
+		String sql = "SELECT a.id, a.titulo, a.tipo, a.descricao, a.foto, a.data_inicio, a.data_fim, "
 				+ "a.situacao, a.coordenador_id, "
 				+ "STRING_AGG(pl.ano || '/' || pl.semestre, ' · ' ORDER BY pl.ano ASC, pl.semestre ASC) AS periodos_descricao "
 				+ "FROM atividade a " + "LEFT JOIN atividade_periodo ap ON ap.atividade_id = a.id "
 				+ "LEFT JOIN periodo_letivo pl ON pl.id = ap.periodo_id " + "WHERE a.coordenador_id = ? "
-				+ "GROUP BY a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, "
+				+ "GROUP BY a.id, a.titulo, a.tipo, a.descricao, a.foto, a.data_inicio, a.data_fim, "
 				+ "a.situacao, a.coordenador_id " + "ORDER BY a.data_inicio DESC, a.titulo ASC";
 
 		conectar();
@@ -178,6 +180,7 @@ public class AtividadeDAO {
 					atividade.setTitulo(resultSet.getString("titulo"));
 					atividade.setTipo(resultSet.getString("tipo"));
 					atividade.setDescricao(resultSet.getString("descricao"));
+					atividade.setFoto(resultSet.getString("foto"));
 					atividade.setDataInicio(resultSet.getDate("data_inicio"));
 					atividade.setDataFim(resultSet.getDate("data_fim"));
 					atividade.setSituacao(resultSet.getString("situacao"));
@@ -199,6 +202,7 @@ public class AtividadeDAO {
 		atividade.setTitulo(resultSet.getString("titulo"));
 		atividade.setTipo(resultSet.getString("tipo"));
 		atividade.setDescricao(resultSet.getString("descricao"));
+		atividade.setFoto(resultSet.getString("foto"));
 		atividade.setDataInicio(resultSet.getDate("data_inicio"));
 		atividade.setDataFim(resultSet.getDate("data_fim"));
 		atividade.setSituacao(resultSet.getString("situacao"));
@@ -229,8 +233,8 @@ public class AtividadeDAO {
 	}
 
 	public Atividade inserirAtividade(Atividade atividade, List<Long> periodoIds) throws SQLException {
-		String sql = "INSERT INTO atividade (titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?)";
+		String sql = "INSERT INTO atividade (titulo, tipo, descricao, foto, data_inicio, data_fim, situacao, coordenador_id) "
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
 		conectar();
 
@@ -241,10 +245,11 @@ public class AtividadeDAO {
 				statement.setString(1, atividade.getTitulo());
 				statement.setString(2, atividade.getTipo());
 				statement.setString(3, atividade.getDescricao());
-				statement.setDate(4, atividade.getDataInicio());
-				statement.setDate(5, atividade.getDataFim());
-				statement.setString(6, atividade.getSituacao());
-				statement.setObject(7, atividade.getCoordenadorId(), Types.BIGINT);
+				statement.setString(4, atividade.getFoto());
+				statement.setDate(5, atividade.getDataInicio());
+				statement.setDate(6, atividade.getDataFim());
+				statement.setString(7, atividade.getSituacao());
+				statement.setObject(8, atividade.getCoordenadorId(), Types.BIGINT);
 				statement.executeUpdate();
 
 				try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
@@ -277,7 +282,7 @@ public class AtividadeDAO {
 	}
 
 	public Atividade atualizarAtividade(Atividade atividade, List<Long> periodoIds) throws SQLException {
-		String sqlUpdate = "UPDATE atividade SET titulo = ?, tipo = ?, descricao = ?, data_inicio = ?, data_fim = ?, "
+		String sqlUpdate = "UPDATE atividade SET titulo = ?, tipo = ?, descricao = ?, foto = ?, data_inicio = ?, data_fim = ?, "
 				+ "situacao = ?, coordenador_id = ? WHERE id = ?";
 		String sqlDeletePeriodos = "DELETE FROM atividade_periodo WHERE atividade_id = ?";
 
@@ -290,11 +295,12 @@ public class AtividadeDAO {
 				statement.setString(1, atividade.getTitulo());
 				statement.setString(2, atividade.getTipo());
 				statement.setString(3, atividade.getDescricao());
-				statement.setDate(4, atividade.getDataInicio());
-				statement.setDate(5, atividade.getDataFim());
-				statement.setString(6, atividade.getSituacao());
-				statement.setObject(7, atividade.getCoordenadorId(), Types.BIGINT);
-				statement.setLong(8, atividade.getId());
+				statement.setString(4, atividade.getFoto());
+				statement.setDate(5, atividade.getDataInicio());
+				statement.setDate(6, atividade.getDataFim());
+				statement.setString(7, atividade.getSituacao());
+				statement.setObject(8, atividade.getCoordenadorId(), Types.BIGINT);
+				statement.setLong(9, atividade.getId());
 				statement.executeUpdate();
 			}
 
@@ -377,7 +383,7 @@ public class AtividadeDAO {
 		List<Object> parametros = new ArrayList<>();
 
 		StringBuilder sql = new StringBuilder(
-				"SELECT a.id, a.titulo, a.tipo, a.descricao, a.data_inicio, a.data_fim, a.situacao, a.coordenador_id "
+				"SELECT a.id, a.titulo, a.tipo, a.descricao, a.foto, a.data_inicio, a.data_fim, a.situacao, a.coordenador_id "
 						+ "FROM atividade a WHERE 1=1");
 
 		if (busca != null && !busca.isBlank()) {
@@ -426,7 +432,7 @@ public class AtividadeDAO {
 
 	public List<Atividade> listarTodosAtividades() throws SQLException {
 		List<Atividade> atividades = new ArrayList<>();
-		String sql = "SELECT id, titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id "
+		String sql = "SELECT id, titulo, tipo, descricao, foto, data_inicio, data_fim, situacao, coordenador_id "
 				+ "FROM atividade ORDER BY titulo ASC";
 
 		conectar();
@@ -445,7 +451,7 @@ public class AtividadeDAO {
 
 	public Atividade buscarAtividadePorId(Long id) throws SQLException {
 		Atividade atividade = null;
-		String sql = "SELECT id, titulo, tipo, descricao, data_inicio, data_fim, situacao, coordenador_id "
+		String sql = "SELECT id, titulo, tipo, descricao, foto, data_inicio, data_fim, situacao, coordenador_id "
 				+ "FROM atividade WHERE id = ?";
 
 		conectar();
