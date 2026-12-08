@@ -183,7 +183,7 @@
 
 				<c:choose>
 					<c:when test="${not empty sessionScope.coordenadorId}">
-						<li class="nav-item ms-lg-2">
+						<li class="nav-item ms-lg-2 ">
 							<a href="${pageContext.request.contextPath}/coordenador?acao=painel"
 								class="btn btn-ghost btn-sm"
 								title="<fmt:message key='painel.titulo' />">
@@ -195,7 +195,7 @@
 							<form method="post"
 								action="${pageContext.request.contextPath}/logout"
 								class="d-inline">
-								<button type="submit" class="btn btn-danger-tech btn-sm">
+								<button type="submit" class="btn btn-danger-tech btn-sm my-3 mx-2">
 									<i class="fa-solid fa-right-from-bracket me-1"></i>
 									<fmt:message key="login.sair" />
 								</button>

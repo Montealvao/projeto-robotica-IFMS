@@ -37,30 +37,9 @@
 							<c:forEach var="atividade" items="${listaAtividades}">
 								<div class="col-md-6">
 									<div class="tcard">
-										<div class="d-flex justify-content-between mb-2">
-											<span class="badge badge-type px-2 py-1"> <c:out
-													value="${atividade.tipo}" />
-											</span>
-
-											<c:choose>
-												<c:when test="${atividade.situacao eq 'Concluída'}">
-													<span class="badge badge-status px-2 py-1"
-														style="color: var(--neon); background: var(--neon-dim); border-color: rgba(25, 230, 180, .35)">
-														<fmt:message key="badge.concluida" />
-													</span>
-												</c:when>
-												<c:when test="${atividade.situacao eq 'Em andamento'}">
-													<span class="badge badge-status px-2 py-1"> <fmt:message
-															key="badge.andamento" />
-													</span>
-												</c:when>
-												<c:otherwise>
-													<span class="badge badge-status px-2 py-1"> <fmt:message
-															key="opcao.planejada" />
-													</span>
-												</c:otherwise>
-											</c:choose>
-										</div>
+										<t:badgesAtividade tipo="${atividade.tipo}"
+											situacao="${atividade.situacao}"
+											classeContainer="d-flex justify-content-between mb-2" />
 
 										<h3>
 											<c:out value="${atividade.titulo}" />
@@ -69,7 +48,7 @@
 											<c:out value="${atividade.descricao}" />
 										</p>
 
-										<hr style="border-color: var(--line); opacity: 1">
+										<hr style="border-color: var(- -line); opacity: 1">
 
 										<div class="d-flex justify-content-between small text-muted-2">
 											<span><i class="fa-regular fa-calendar me-1"></i>2026/2</span>

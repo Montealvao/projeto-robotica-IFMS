@@ -20,40 +20,7 @@
 		<div class="container">
 			<div class="row g-5">
 				<div class="col-lg-7">
-					<div class="d-flex flex-wrap gap-2 mb-3">
-						<span class="badge badge-type px-2 py-1">
-							<c:choose>
-								<c:when test="${atividade.tipo eq 'Projeto'}"><fmt:message key="badge.projeto" /></c:when>
-								<c:when test="${atividade.tipo eq 'Estágio'}"><fmt:message key="badge.estagio" /></c:when>
-								<c:when test="${atividade.tipo eq 'Tarefa'}"><fmt:message key="opcao.tarefa" /></c:when>
-								<c:when test="${atividade.tipo eq 'Oficina'}"><fmt:message key="opcao.oficina" /></c:when>
-								<c:when test="${atividade.tipo eq 'Palestra'}"><fmt:message key="opcao.palestra" /></c:when>
-								<c:when test="${atividade.tipo eq 'Evento'}"><fmt:message key="opcao.evento" /></c:when>
-								<c:when test="${atividade.tipo eq 'Competição'}"><fmt:message key="badge.competicao" /></c:when>
-								<c:when test="${atividade.tipo eq 'Visita'}"><fmt:message key="opcao.visita" /></c:when>
-								<c:otherwise><c:out value="${atividade.tipo}" /></c:otherwise>
-							</c:choose>
-						</span>
-
-						<c:choose>
-							<c:when test="${atividade.situacao eq 'Concluída'}">
-								<span class="badge badge-status px-2 py-1"
-									style="color: var(--neon); background: var(--neon-dim); border-color: rgba(25, 230, 180, .35)">
-									<fmt:message key="badge.concluida" />
-								</span>
-							</c:when>
-							<c:when test="${atividade.situacao eq 'Em andamento'}">
-								<span class="badge badge-status px-2 py-1">
-									<fmt:message key="badge.andamento" />
-								</span>
-							</c:when>
-							<c:otherwise>
-								<span class="badge badge-status px-2 py-1">
-									<fmt:message key="opcao.planejada" />
-								</span>
-							</c:otherwise>
-						</c:choose>
-					</div>
+					<t:badgesAtividade tipo="${atividade.tipo}" situacao="${atividade.situacao}" />
 
 					<span class="sec-label"><fmt:message key="label.descricao" /></span>
 					<h2 class="sec-title">
