@@ -30,8 +30,8 @@
       <h2 class="semester"><fmt:message key="breadcrumb.coordenadores" /></h2>
       <div class="row g-4 mb-5">
         <c:choose>
-          <c:when test="${not empty coordenadores}">
-            <c:forEach var="coordenador" items="${coordenadores}">
+          <c:when test="${not empty listaCoordenadores}">
+            <c:forEach var="coordenador" items="${listaCoordenadores}">
               <div class="col-md-6 col-lg-3">
                 <div class="tcard text-center h-100">
                   <c:choose>
@@ -61,38 +61,37 @@
           </c:when>
           <c:otherwise>
             <div class="col-12">
-              <p class="text-muted-2"><fmt:message key="geral.vazio" /></p>
+					<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
             </div>
           </c:otherwise>
         </c:choose>
       </div>
 
-      <c:set var="listaAlunos" value="${not empty estudantes ? estudantes : alunos}" />
       <h2 class="semester"><fmt:message key="navbar.estudantes" /></h2>
       <div class="row g-4">
         <c:choose>
-          <c:when test="${not empty listaAlunos}">
-            <c:forEach var="aluno" items="${listaAlunos}">
+          <c:when test="${not empty listaEstudantes}">
+            <c:forEach var="estudante" items="${listaEstudantes}">
               <div class="col-md-6 col-lg-3">
                 <div class="tcard text-center h-100">
                   <c:choose>
-                    <c:when test="${not empty aluno.foto}">
-                      <img src="${pageContext.request.contextPath}/${aluno.foto}"
-                           alt="<c:out value='${aluno.nome}' />"
+                    <c:when test="${not empty estudante.foto}">
+                      <img src="${pageContext.request.contextPath}/${estudante.foto}"
+                           alt="<c:out value='${estudante.nome}' />"
                            class="avatar mx-auto mb-3 object-fit-cover" />
                     </c:when>
                     <c:otherwise>
                       <div class="avatar mx-auto mb-3"><i class="fa-solid fa-user-graduate"></i></div>
                     </c:otherwise>
                   </c:choose>
-                  <h4><c:out value="${aluno.nome}" /></h4>
+                  <h4><c:out value="${estudante.nome}" /></h4>
                   <p>
                     <c:choose>
-                      <c:when test="${not empty aluno.minibio}">
-                        <c:out value="${aluno.minibio}" />
+                      <c:when test="${not empty estudante.minibio}">
+                        <c:out value="${estudante.minibio}" />
                       </c:when>
                       <c:otherwise>
-                        <fmt:message key="equipe.alunos.cargo" />
+                        <fmt:message key="equipe.estudantes.cargo" />
                       </c:otherwise>
                     </c:choose>
                   </p>
@@ -102,7 +101,7 @@
           </c:when>
           <c:otherwise>
             <div class="col-12">
-              <p class="text-muted-2"><fmt:message key="geral.vazio" /></p>
+					<jsp:include page="/WEB-INF/includes/lista-vazia.jsp" />
             </div>
           </c:otherwise>
         </c:choose>
