@@ -28,10 +28,11 @@
 				<div class="col-lg-8">
 					<div class="form-panel">
 						<form action="${pageContext.request.contextPath}/conquista"
-							method="post">
+							method="post" enctype="multipart/form-data">
 							<input type="hidden" name="acao" value="salvar" />
 							<c:if test="${not empty conquista}">
 								<input type="hidden" name="id" value="${conquista.id}" />
+								<input type="hidden" name="fotoAtual" value="${conquista.foto}" />
 							</c:if>
 
 							<fmt:message key="form.titulo.conquista.placeholder"
@@ -68,6 +69,25 @@
 									</label> <input type="text" class="form-control" id="titulo"
 										name="titulo" placeholder="${placeholderTitulo}"
 										value="<c:out value='${conquista.titulo}' />" required />
+								</div>
+
+								<div class="col-12">
+									<label for="foto" class="form-label"> <fmt:message
+											key="coordenador.label.foto" />
+									</label> <input type="file" class="form-control" id="foto" name="foto"
+										accept="image/jpeg,image/png,image/webp" />
+									<div class="form-text text-muted-2">
+										<fmt:message key="coordenador.help.foto" />
+									</div>
+									<c:if test="${not empty conquista.foto}">
+										<div class="mt-2">
+											<img
+												src="${pageContext.request.contextPath}/${conquista.foto}"
+												alt="<c:out value='${conquista.titulo}' />"
+												class="rounded border"
+												style="max-height: 110px; object-fit: cover;" />
+										</div>
+									</c:if>
 								</div>
 
 								<div class="col-12">

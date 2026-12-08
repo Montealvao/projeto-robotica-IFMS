@@ -32,37 +32,31 @@ public class ConquistaDAO {
 	}
 
 	public Conquista buscarMaisRecente() throws SQLException {
-	    String sql =
-	        "SELECT id, titulo, descricao, data, atividade_id "
-	            + "FROM conquista "
-	            + "ORDER BY data DESC NULLS LAST, id DESC "
-	            + "LIMIT 1";
+		String sql = "SELECT id, titulo, descricao, foto, data, atividade_id "
+				+ "FROM conquista "
+				+ "ORDER BY data DESC NULLS LAST, id DESC "
+				+ "LIMIT 1";
 
-	    conectar();
+		conectar();
 
-	    try (PreparedStatement statement = connection.prepareStatement(sql);
-	        ResultSet resultSet = statement.executeQuery()) {
-	      if (resultSet.next()) {
-	        Conquista conquista = new Conquista();
-	        conquista.setId(resultSet.getLong("id"));
-	        conquista.setTitulo(resultSet.getString("titulo"));
-	        conquista.setDescricao(resultSet.getString("descricao"));
-	        conquista.setData(resultSet.getDate("data"));
-	        conquista.setAtividadeId(resultSet.getLong("atividade_id"));
-	        return conquista;
-	      }
-	    } finally {
-	      desconectar();
-	    }
+		try (PreparedStatement statement = connection.prepareStatement(sql);
+				ResultSet resultSet = statement.executeQuery()) {
+			if (resultSet.next()) {
+				return mapearConquista(resultSet);
+			}
+		} finally {
+			desconectar();
+		}
 
-	    return null;
-	  }
+		return null;
+	}
 
 	private Conquista mapearConquista(ResultSet resultSet) throws SQLException {
 		Conquista conquista = new Conquista();
 		conquista.setId(resultSet.getLong("id"));
 		conquista.setTitulo(resultSet.getString("titulo"));
 		conquista.setDescricao(resultSet.getString("descricao"));
+		conquista.setFoto(resultSet.getString("foto"));
 		conquista.setData(resultSet.getDate("data"));
 
 		long atividadeId = resultSet.getLong("atividade_id");
@@ -74,7 +68,7 @@ public class ConquistaDAO {
 	}
 
 	public Conquista inserirConquista(Conquista conquista) throws SQLException {
-		String sql = "INSERT INTO conquista (titulo, descricao, data, atividade_id) VALUES (?, ?, ?, ?)";
+		String sql = "INSERT INTO conquista (titulo, descricao, foto, data, atividade_id) VALUES (?, ?, ?, ?, ?)";
 
 		PreparedStatement statement = null;
 
@@ -84,8 +78,9 @@ public class ConquistaDAO {
 
 			statement.setString(1, conquista.getTitulo());
 			statement.setString(2, conquista.getDescricao());
-			statement.setDate(3, conquista.getData());
-			statement.setObject(4, conquista.getAtividadeId(), Types.BIGINT);
+			statement.setString(3, conquista.getFoto());
+			statement.setDate(4, conquista.getData());
+			statement.setObject(5, conquista.getAtividadeId(), Types.BIGINT);
 			statement.executeUpdate();
 
 			try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
@@ -145,7 +140,7 @@ public class ConquistaDAO {
 		List<Object> parametros = new ArrayList<>();
 
 		StringBuilder sql = new StringBuilder(
-				"SELECT c.id, c.titulo, c.descricao, c.data, c.atividade_id FROM conquista c WHERE 1=1");
+				"SELECT c.id, c.titulo, c.descricao, c.foto, c.data, c.atividade_id FROM conquista c WHERE 1=1");
 
 		if (busca != null && !busca.isBlank()) {
 			sql.append(" AND c.titulo ILIKE ?");
@@ -183,7 +178,7 @@ public class ConquistaDAO {
 
 	public List<Conquista> listarTodosConquistas(int limite, int offset) throws SQLException {
 		List<Conquista> conquistas = new ArrayList<>();
-		String sql = "SELECT id, titulo, descricao, data, atividade_id FROM conquista ORDER BY data DESC NULLS LAST, titulo ASC, id ASC LIMIT ? OFFSET ?";
+		String sql = "SELECT id, titulo, descricao, foto, data, atividade_id FROM conquista ORDER BY data DESC NULLS LAST, titulo ASC, id ASC LIMIT ? OFFSET ?";
 
 		conectar();
 
@@ -205,7 +200,7 @@ public class ConquistaDAO {
 
 	public List<Conquista> listarPorAtividade(long atividadeId) throws SQLException {
 		List<Conquista> conquistas = new ArrayList<>();
-		String sql = "SELECT id, titulo, descricao, data, atividade_id FROM conquista WHERE atividade_id = ? ORDER BY data DESC NULLS LAST, id ASC";
+		String sql = "SELECT id, titulo, descricao, foto, data, atividade_id FROM conquista WHERE atividade_id = ? ORDER BY data DESC NULLS LAST, id ASC";
 
 		conectar();
 
@@ -241,7 +236,7 @@ public class ConquistaDAO {
 
 	public Conquista buscarConquistaPorId(Long id) throws SQLException {
 		Conquista conquista = null;
-		String sql = "SELECT id, titulo, descricao, data, atividade_id FROM conquista WHERE id = ?";
+		String sql = "SELECT id, titulo, descricao, foto, data, atividade_id FROM conquista WHERE id = ?";
 
 		conectar();
 
@@ -261,16 +256,17 @@ public class ConquistaDAO {
 	}
 
 	public Conquista atualizarConquista(Conquista conquista) throws SQLException {
-		String sql = "UPDATE conquista SET titulo = ?, descricao = ?, data = ?, atividade_id = ? WHERE id = ?";
+		String sql = "UPDATE conquista SET titulo = ?, descricao = ?, foto = ?, data = ?, atividade_id = ? WHERE id = ?";
 
 		try {
 			conectar();
 			try (PreparedStatement statement = connection.prepareStatement(sql)) {
 				statement.setString(1, conquista.getTitulo());
 				statement.setString(2, conquista.getDescricao());
-				statement.setDate(3, conquista.getData());
-				statement.setObject(4, conquista.getAtividadeId(), Types.BIGINT);
-				statement.setLong(5, conquista.getId());
+				statement.setString(3, conquista.getFoto());
+				statement.setDate(4, conquista.getData());
+				statement.setObject(5, conquista.getAtividadeId(), Types.BIGINT);
+				statement.setLong(6, conquista.getId());
 
 				statement.executeUpdate();
 			}

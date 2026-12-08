@@ -1,6 +1,8 @@
 package br.edu.ifms.projetoroboticaifms.controller;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.sql.Date;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -8,10 +10,12 @@ import java.util.List;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
+import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.Part;
 
 import br.edu.ifms.projetoroboticaifms.dao.AtividadeDAO;
 import br.edu.ifms.projetoroboticaifms.dao.ConquistaDAO;
@@ -25,6 +29,7 @@ import br.edu.ifms.projetoroboticaifms.model.Participacao;
 import br.edu.ifms.projetoroboticaifms.model.PeriodoLetivo;
 
 @WebServlet("/atividade")
+@MultipartConfig
 public class AtividadeController extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
@@ -222,6 +227,29 @@ public class AtividadeController extends HttpServlet {
 		dispatcher.forward(request, response);
 	}
 
+	private String salvarFotoUpload(HttpServletRequest request) throws IOException, ServletException {
+		Part filePart = request.getPart("foto");
+		if (filePart == null || filePart.getSize() == 0) {
+			return null;
+		}
+
+		String submittedFileName = filePart.getSubmittedFileName();
+		if (submittedFileName == null || submittedFileName.isBlank()) {
+			return null;
+		}
+
+		String fileName = Paths.get(submittedFileName).getFileName().toString();
+		File uploadDir = new File(getServletContext().getRealPath("/"), "uploads");
+		if (!uploadDir.exists()) {
+			uploadDir.mkdirs();
+		}
+
+		File arquivoDestino = new File(uploadDir, fileName);
+		filePart.write(arquivoDestino.getAbsolutePath());
+
+		return "uploads/" + fileName;
+	}
+
 	private void gravarAtividade(HttpServletRequest request, HttpServletResponse response)
 			throws SQLException, ServletException, IOException {
 		String idStr = request.getParameter("id");
@@ -252,8 +280,10 @@ public class AtividadeController extends HttpServlet {
 		Atividade atividade = new Atividade(titulo, tipo, descricao, dataInicio, dataFim, situacao, coordenadorId);
 
 		boolean isEdicao = idStr != null && !idStr.trim().isEmpty();
+		Long id = isEdicao ? Long.parseLong(idStr) : null;
 		if (isEdicao) {
-			atividade.setId(Long.parseLong(idStr));
+			atividade.setId(id);
+			atividade.setFoto(request.getParameter("fotoAtual"));
 		}
 
 		if (dataInicio != null && dataFim != null && dataFim.before(dataInicio)) {
@@ -276,10 +306,13 @@ public class AtividadeController extends HttpServlet {
 			return;
 		}
 
+		String caminhoParaBanco = salvarFotoUpload(request);
+
 		String chaveMensagem;
 		String chaveRedirecionamento;
 
 		if (!isEdicao) {
+			atividade.setFoto(caminhoParaBanco);
 			try {
 				Atividade atividadeGravada = atividadeDAO.inserirAtividade(atividade, periodoIds);
 				System.out.println("Atividade gravada com sucesso! ID: " + atividadeGravada.getId());
@@ -290,6 +323,11 @@ public class AtividadeController extends HttpServlet {
 			}
 		} else {
 			try {
+				Atividade atividadeAntiga = atividadeDAO.buscarAtividadePorId(id);
+				String fotoAntiga =
+						atividadeAntiga != null ? atividadeAntiga.getFoto() : request.getParameter("fotoAtual");
+				atividade.setFoto(caminhoParaBanco != null ? caminhoParaBanco : fotoAntiga);
+
 				atividadeDAO.atualizarAtividade(atividade, periodoIds);
 				chaveMensagem = "atividade.msg.atualizado";
 				chaveRedirecionamento = "/atividade?acao=admin-atividade";
