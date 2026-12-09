@@ -113,7 +113,6 @@ public class AutenticacaoFiltro implements Filter {
       if (acao == null || acao.isBlank()) {
         return false;
       }
-
       return !ACOES_PUBLICAS.contains(acao.trim().toLowerCase());
     }
 

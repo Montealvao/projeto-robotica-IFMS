@@ -104,7 +104,7 @@
           <div class="tcard d-flex gap-3">
             <div class="avatar flex-shrink-0"><i class="fa-solid fa-code"></i></div>
             <div>
-              <h4>Montealvão</h4>
+              <h4>Guilherme Henrique Montealvão da Costa</h4>
               <p><fmt:message key="contato.creditos.curso" /></p>
             </div>
           </div>
